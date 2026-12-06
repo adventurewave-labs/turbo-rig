@@ -23,6 +23,17 @@ jobs:
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$(cat KIT-VERSION)" == "$GITHUB_REF_NAME" ]]
           git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run kit self-tests
+        run: |
+          set -euo pipefail
+          bash install.sh --selftest
+          bash scripts/roster.sh selftest
+          for script in review handoff qa-report merge-qa remote rig-log spec-init; do
+            bash "scripts/$script.sh" --selftest
+          done
       - name: Build release archive and checksum
         run: |
           set -euo pipefail

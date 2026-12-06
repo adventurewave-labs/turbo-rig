@@ -1016,7 +1016,7 @@ GH_APP
   trapdir="$(mktemp -d)"
   awk '/^mq_rig_log\(\) \{/{f=1} f{print} f && /; \}$/{exit}' "${BASH_SOURCE[0]}" > "$trapdir/func"
   grep -m1 '^trap .*mq_rig_log' "${BASH_SOURCE[0]}" > "$trapdir/trapline"
-  cp "${BASH_SOURCE[0]%/*}/rig-log.sh" "$trapdir/rig-log.sh"
+  cp "$RIG/scripts/rig-log.sh" "$trapdir/rig-log.sh"
   { cat "$trapdir/func" "$trapdir/trapline"; echo 'exit 1'; } > "$trapdir/trap-test.sh"
   trc=0; RIG_LOG="$trapdir/rig-log.jsonl" bash "$trapdir/trap-test.sh" 2>/dev/null || trc=$?
   rowok=0

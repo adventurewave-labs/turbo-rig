@@ -27,9 +27,11 @@ devpod up <workspace-name> --devcontainer-path .devcontainer/devcontainer.json \
 # get a shell (agents can run here with loosened permissions)
 devpod ssh <workspace-name>
 
-# from inside: bootstrap the rig plane
-git clone git@github.com:<you>/turbo-rig.git ~/turbo-rig && ~/turbo-rig/scripts/bootstrap.sh
+# From inside the workspace, install the kit using the pinned archive in the
+# Quickstart. Use a separate path for a second installation.
 ```
+
+See the [Quickstart](../docs/QUICKSTART.md) for the install commands.
 
 Rules inside the VPS plane:
 - `--dangerously-skip-permissions` / yolo modes are ALLOWED here (isolated box) — never on the Mac.

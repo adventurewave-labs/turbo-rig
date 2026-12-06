@@ -13,10 +13,24 @@ If one request wants both (deploy the standing piece AND continue the session
 work), do both, each through its own lane. Genuinely unsure which is meant?
 One short question beats picking the wrong layer.
 
-The verb is defined this way in the constitution (`AGENTS.md`, "The rig")
-and the machine spine (`~/.zcode/AGENTS.md`). The contract the script
-enforces lives in [`handoffs/README.md`](../handoffs/README.md); this page is
-the human/agent recipe around it.
+The protocol and ownership rules are in
+[`handoffs/README.md`](../handoffs/README.md).
+
+## Set up your handoff ledger
+
+Handoffs require a Git checkout with a writable `origin/main`. Create a private
+repository with a `main` branch for your ledger. Clone it on the cockpit and
+each execution plane so they share the same ledger. Keep handoff notes private.
+
+The kit itself can use the archive install. Supply the ledger checkout with
+`--rig` because the archive has no Git history. Run these commands on each plane
+with its own local ledger path.
+
+```bash
+rig="$HOME/turbo-rig"
+ledger="$HOME/rig-handoff-ledger"
+git clone https://github.com/YOUR-ORG/YOUR-PRIVATE-LEDGER.git "$ledger"
+```
 
 ## What the session does (cockpit side)
 
@@ -27,7 +41,7 @@ the human/agent recipe around it.
 2. Run the transfer, picking a short slug and filling the flags from its own
    context (preview with `--dry-run`):
    ```bash
-   ~/turbo-rig/scripts/handoff.sh out <slug> --task "<one line>" \
+   bash "$rig/scripts/handoff.sh" out <slug> --rig "$ledger" --task "<one line>" \
      --done "<done so far>" --todo "<what's left>" --resume "<exact next steps>"
    ```
 3. Show the operator every line that starts with `HANDOFF`.
@@ -70,9 +84,9 @@ throughout — this only shortens the wait for your one click.
 ## What the plane does (the session in that channel)
 
 ```bash
-~/turbo-rig/scripts/handoff.sh claim <bundle> --push     # from any checkout
-~/turbo-rig/scripts/handoff.sh heartbeat <bundle> --note "…" --push   # ≥ every 30 min
-~/turbo-rig/scripts/handoff.sh done <bundle> --note "PR #n APPROVED, awaiting human merge" --push
+bash "$rig/scripts/handoff.sh" claim <bundle> --rig "$ledger" --push
+bash "$rig/scripts/handoff.sh" heartbeat <bundle> --rig "$ledger" --note "…" --push   # ≥ every 30 min
+bash "$rig/scripts/handoff.sh" done <bundle> --rig "$ledger" --note "PR #n APPROVED, awaiting human merge" --push
 ```
 
 `claim` lands the bundle on `main` in `handoffs/active/` and deletes the

@@ -43,7 +43,7 @@
 # <bundle> is the file name, with or without the handoffs/ prefix
 # (e.g. 2026-10-16-foo.md). All ledger reads/writes go to origin of the rig
 # repo this script lives in, printed as ~/turbo-rig where that is the checkout.
-# --rig <dir> overrides the rig checkout (selftest only).
+# --rig <dir> selects your shared private ledger checkout.
 #
 # Exit codes: 0 ok · 1 push rejected / race lost / name exists · 2 usage · 3 no repo / fetch failed · 4 ambiguous ledger.
 set -euo pipefail

@@ -5,7 +5,7 @@ and hand it back without stepping on another plane. The mechanical parts are
 scripted: `scripts/handoff.sh` builds every ledger commit on top of
 `origin/main` with git plumbing — the state of your checkout never matters —
 and carries an offline `--selftest`. See the [handoff runbook](../runbooks/handoff.md)
-for setup and examples.
+for the private ledger checkout setup and examples.
 
 ## Layout
 
