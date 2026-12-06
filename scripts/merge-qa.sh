@@ -103,8 +103,20 @@ local_clone() {
 short_name() { echo "${1##*/}"; }
 
 # state helpers: <slug> <iso-ts>
-state_get() { [[ -f "$STATE_FILE" ]] && grep -F "$1=" "$STATE_FILE" | tail -1 | cut -d= -f2- || true; }
-state_set() { mkdir -p "$(dirname "$STATE_FILE")"; touch "$STATE_FILE"; local rc=0; grep -vF "$1=" "$STATE_FILE" > "$STATE_FILE.tmp" 2>/dev/null || rc=$?; if [[ $rc -le 1 ]]; then mv "$STATE_FILE.tmp" "$STATE_FILE"; else rm -f "$STATE_FILE.tmp"; fi; echo "$1=$2" >> "$STATE_FILE"; }
+state_get() {
+  [[ ! -f "$STATE_FILE" ]] || awk -v key="$1=" 'index($0,key)==1 {value=substr($0,length(key)+1); seen=1} END {if (seen) print value}' "$STATE_FILE"
+}
+state_set() {
+  mkdir -p "$(dirname "$STATE_FILE")" && touch "$STATE_FILE" || return 1
+  local tmp
+  tmp="$(mktemp "$STATE_FILE.XXXXXX")" || return 1
+  if awk -v key="$1=" -v value="$2" 'index($0,key)!=1; END {print key value}' "$STATE_FILE" > "$tmp" &&
+    mv -f "$tmp" "$STATE_FILE"; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
 
 # new_watermark <prs-tsv> <latest-in-batch> -> ts to persist
 # At/over the fetch limit the list is likely truncated: hold at the batch-oldest
@@ -535,13 +547,12 @@ render_report() {
   case "$live_exit" in 0) l="PASS" ;; 1) l="FAIL!" ;; 2) l="setup" ;; 4) l="no-cookie" ;; 5) l="partial" ;; esac
   local rel; rel="$(python3 -c "import os.path,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" "$out" "$QA_DIR")"
   row="| ${merged%%T*} | ${short} #${n} | ${g} | ${l} | [report](${rel}) |"
-  local key="${short} #${n} |"
-  local irc=0; grep -vF "$key" "$idx" > "$idx.tmp" 2>/dev/null || irc=$?
-  if [[ $irc -le 1 ]]; then
+  local key=" ${short} #${n} "
+  if awk -F '|' -v key="$key" '$3 != key' "$idx" > "$idx.tmp"; then
     # sanity guard: never replace the index with a dramatically smaller temp.
     # 2026-10-31 23:13 a truncated temp write (disk-full window) replaced
     # 626 lines with 6 — history only survived in git. Refusing the swap
-    # costs a temporary duplicate row (self-healing: grep -vF removes all
+    # costs a temporary duplicate row (self-healing: the exact-column filter removes all
     # rows for the key on the next clean swap); losing the index costs history.
     local rows tmp_rows
     rows=$(wc -l < "$idx" 2>/dev/null | tr -d ' ' || echo 0)
@@ -633,6 +644,10 @@ selftest() {
   state_set "org/repo" "2026-09-21T10:00:00Z"
   [[ "$(grep -c 'org/repo=' "$STATE_FILE")" == "1" ]] || { echo "state overwrite dedupes"; fails=1; }
   [[ "$(state_get org/repo)" == "2026-09-21T10:00:00Z" ]] || { echo "state newest wins"; fails=1; }
+  state_set "myorg/repo" "2026-09-23T10:00:00Z"
+  [[ "$(state_get org/repo)" == "2026-09-21T10:00:00Z" ]] || { echo "state key collision on read"; fails=1; }
+  state_set "org/repo" "2026-09-21T10:00:00Z"
+  [[ "$(state_get myorg/repo)" == "2026-09-23T10:00:00Z" ]] || { echo "state key collision on write"; fails=1; }
   chmod 000 "$STATE_FILE" 2>/dev/null || true
   state_set "org/repo" "2026-09-22T10:00:00Z" 2>/dev/null || true
   chmod 644 "$STATE_FILE" 2>/dev/null || true
@@ -883,8 +898,11 @@ GH4
   grep -qF "live checks **FAILED**" "$t/qa/x/pr1.md" || { echo "render live-fail flag"; fails=1; }
   render_report "org/y" "$t/qa/y/pr2.md" 2 "Just-ungated" "operator" "2026-09-20T15:00:00Z" "2222" 1 "$t/gate-log.jsonl" 3 ""
   grep -qF "✅ CLEAN** (🔶 no PR-attributed gate runs" "$t/qa/y/pr2.md" || { echo "ungated note not flag"; fails=1; }
+  render_report "example-owner/web-sample-app" "$t/qa/web-sample-app.md" 405 "Distinct repo" "operator" "2026-09-20T13:00:00Z" "abcdef1234567890" 7 "$t/gate-log.jsonl" 0 ""
+  render_report "example-owner/sample-app" "$t/qa/sample-app/pr405.md" 405 "Test PR" "operator" "2026-09-20T13:00:00Z" "abcdef1234567890" 7 "$t/gate-log.jsonl" 0 ""
+  grep -qF '| web-sample-app #405 |' "$QA_DIR/INDEX.md" || { echo "index repo name collision"; fails=1; }
   # INDEX idempotent
-  [[ "$(grep -c 'sample-app #405' "$QA_DIR/INDEX.md")" == "1" ]] || { echo "index row count"; fails=1; }
+  [[ "$(grep -cF '| sample-app #405 |' "$QA_DIR/INDEX.md")" == "1" ]] || { echo "index row count"; fails=1; }
   grep -q '| Date |' "$QA_DIR/INDEX.md" || { echo "index header"; fails=1; }
   head -1 "$QA_DIR/INDEX.md" | grep -q '^# Merge QA index' || { echo "index title survives"; fails=1; }
   # live-exit inference — no false greens

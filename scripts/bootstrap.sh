@@ -15,7 +15,7 @@ set -uo pipefail
 say() { printf '\033[1;34m[turbo-rig]\033[0m %s\n' "$*"; }
 RIG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Main checkout resolution: everything GLOBAL (spine pointers, git hooksPath) must
+# Main checkout resolution: global spine pointers must
 # point at the main checkout, never a linked worktree — worktrees are throwaway and
 # would dangle the pointers when cleaned (gate r1 finding, 2026-10-18). Same discovery
 # wt.sh uses: the FIRST entry of `git worktree list` is the main checkout.
@@ -41,7 +41,7 @@ command -v gh     >/dev/null 2>&1 || say "NOTE: gh missing — install it for qu
 mkdir -p "$HOME/.config/rig"
 say "secrets backend: $(bash "$(dirname "${BASH_SOURCE[0]}")/secret.sh" backend) — set/get via scripts/secret.sh"
 
-# 4. Optional Git wiring. Respect existing user settings and hooks.
+# 4. Optional global ignore file. Existing Git hooks stay in place.
 if [[ $WIRE -eq 1 ]]; then
   exclude_file="$(git config --global --get core.excludesfile || true)"
   if [[ -z "$exclude_file" ]]; then
@@ -49,10 +49,6 @@ if [[ $WIRE -eq 1 ]]; then
     touch "$exclude_file" || exit 1
     grep -qxF '.worktrees/' "$exclude_file" || printf '%s\n' '.worktrees/' >> "$exclude_file"
     git config --global core.excludesfile "$exclude_file" || exit 1
-  fi
-  hooks_path="$(git config --global --get core.hooksPath || true)"
-  if [[ -z "$hooks_path" ]]; then
-    git config --global core.hooksPath "$MAIN_RIG/scripts/git-hooks" || exit 1
   fi
 fi
 
@@ -104,9 +100,12 @@ EOF
       '- Never force-push, merge, or push to main. Humans merge.' \
       > "$XAG" && say "wired: $XAG → constitution"
   fi
-  [[ -f "$HOME/.codex/config.toml" ]] || printf '%s\n' \
-    '# turbo-rig default: safest sandbox. The gate always passes --sandbox read-only explicitly.' \
-    'sandbox_mode = "read-only"' > "$HOME/.codex/config.toml" && say "codex default sandbox: read-only"
+  if [[ ! -f "$HOME/.codex/config.toml" ]]; then
+    printf '%s\n' \
+      '# turbo-rig default: safest sandbox. The gate always passes --sandbox read-only explicitly.' \
+      'sandbox_mode = "read-only"' > "$HOME/.codex/config.toml" || exit 1
+    say "codex default sandbox: read-only"
+  fi
   # The rig repo itself: CLAUDE.md symlink so Claude gets repo-level context (anti-drift)
   [[ -e "$RIG/CLAUDE.md" ]] || { ln -s AGENTS.md "$RIG/CLAUDE.md" && say "turbo-rig repo: CLAUDE.md → AGENTS.md"; }
 fi

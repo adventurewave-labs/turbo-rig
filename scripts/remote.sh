@@ -540,8 +540,9 @@ if [[ "$MODE" == ensure ]]; then
       exec "${CMD[@]}"   # word-preserving: pass the command as words (-- docker build .), not one string
     fi
     rlog "docker CLI present but daemon not serving — firing up the $LANE lane"
+  else
+    rlog "missing locally: ${missing[*]} — firing up the $LANE lane"
   fi
-  rlog "missing locally: ${missing[*]} — firing up the $LANE lane"
 fi
 
 case "$LANE" in

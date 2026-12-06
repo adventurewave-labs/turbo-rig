@@ -5,6 +5,7 @@
     "features": {
         "ghcr.io/devcontainers/features/node:1": {},
         "ghcr.io/devcontainers/features/python:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {"version": "2.103.3"},
         "ghcr.io/devcontainers/features/sshd:1": {}
     },
     "postCreateCommand": "bash .devcontainer/post-create.sh",

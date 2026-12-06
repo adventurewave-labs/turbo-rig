@@ -1,5 +1,5 @@
 # turbo-rig — execution-plane image (server lane)
-# Build:  docker build -t turbo-rig .
+# Build:  docker buildx build --load -t turbo-rig .
 # Run:    docker run -it --rm -v "$HOME:/host-home" turbo-rig
 # The rig is a thin layer over bash/git/python/node — the image just pre-installs
 # the plane so a server is rig-ready in one pull. Secrets stay OUT of images:

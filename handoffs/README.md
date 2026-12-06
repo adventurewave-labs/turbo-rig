@@ -4,9 +4,8 @@ You found a bundle in `handoffs/`. This page is enough to pick it up, work it,
 and hand it back without stepping on another plane. The mechanical parts are
 scripted: `scripts/handoff.sh` builds every ledger commit on top of
 `origin/main` with git plumbing — the state of your checkout never matters —
-and carries an offline `--selftest`. This is the short version; the full
-contract lives in `specs/2026-09-23-zcode-second-plane-prd.md` §5.3 (races
-re-verified in §7). If this page and the spec disagree, the spec wins.
+and carries an offline `--selftest`. See the [handoff runbook](../runbooks/handoff.md)
+for setup and examples.
 
 ## Layout
 

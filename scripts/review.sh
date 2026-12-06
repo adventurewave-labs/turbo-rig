@@ -541,10 +541,11 @@ s = re.sub(r"(?i)(--[a-z0-9_-]*(?:api[_-]?key|secret|token|passwd|password)[a-z0
 s = re.sub(r"\x00(\d+)\x00", lambda mo: _m[int(mo.group(1))], s)
 sys.stdout.buffer.write(s.encode("utf-8", "replace"))'
 }
-sweep_classify() {  # <child-exit> -> ok | skip | fail   (4 = ownership refusal, its own code)
+sweep_classify() {  # <child-exit> -> ok | skip | refused | fail
   case "$1" in
     0) echo ok;;
     4) echo skip;;
+    5) echo refused;;
     *) echo fail;;
   esac
 }
@@ -583,7 +584,7 @@ if [[ $SWEEP == 1 ]]; then
   # fail-closed: a blind sweep must not honor any pin.
   SWEEP_IDENTITY=$(gh api user --jq .login 2>/dev/null) \
     || { echo "review.sh: cannot resolve sweep identity (gh api user) — refusing to sweep (fail closed: pinned attestation requires producer binding)" >&2; exit 2; }
-  RC=0; SKIPPED=0; REVIEWED=0
+  RC=0; SKIPPED=0; REVIEWED=0; REFUSED=0
   # Enumeration failure must read as failure, not as a clean estate (audit run-1
   # sweep.pr-enumeration.failure-reads-as-clean; run-2 t6)
   pr_list=$(gh pr list --state open --limit 50 --json number --jq '.[].number') \
@@ -617,11 +618,16 @@ sys.stdout.write(body)')
     case "$(sweep_classify "$crc")" in
       ok)   REVIEWED=$((REVIEWED+1));;
       skip) echo "  (skipped: ownership refusal — see reason above)"; SKIPPED=$((SKIPPED+1));;
+      refused) REFUSED=$((REFUSED+1)); RC=1;;
       fail) REVIEWED=$((REVIEWED+1)); RC=1;;
     esac
   done
   [[ -z "${pr:-}" ]] && echo "sweep: no open PRs found"
-  sweep_summary "$RC" "$REVIEWED" "$SKIPPED"
+  if (( REFUSED > 0 )); then
+    echo "sweep incomplete: $REFUSED PR(s) refused by the gate; $REVIEWED reviewed; $SKIPPED skipped as owned"
+  else
+    sweep_summary "$RC" "$REVIEWED" "$SKIPPED"
+  fi
   exit "$RC"
 fi
 
@@ -863,9 +869,13 @@ if [[ -n "${ASSEMBLE_BASE:-}" ]]; then
   exit $?
 fi
 
+review_payload() {
+  printf '%s\n\n--- DIFF (base=%s head=%s) ---\n' "$PROMPT" "$BASE" "$HEAD_REF"
+  printf '%s\n' "$DIFF" | scrub_invariants DIFF-DATA
+}
 review_custom() {
   [[ -n "$RCMD" ]] || return 2
-  printf '%s\n\n--- DIFF (base=%s head=%s) ---\n%s\n' "$PROMPT" "$BASE" "$HEAD_REF" "$DIFF" | bash -c "$RCMD" 2>/dev/null || return 1
+  review_payload | bash -c "$RCMD" 2>/dev/null || return 1
 }
 review_claude() {
   command -v claude >/dev/null 2>&1 || return 2
@@ -876,7 +886,7 @@ review_claude() {
   # with the reviewed repo as cwd and no scope narrowing).
   anchor=$(codex_anchor) || return 2
   printf '%s\n' "$anchor" >> "$ANCHOR_FILE"
-  payload=$(printf '%s\n\n--- DIFF (base=%s head=%s) ---\n%s\n' "$PROMPT" "$BASE" "$HEAD_REF" "$DIFF")
+  payload=$(review_payload) || return 2
   # JSON envelope variants carry token usage + cost. NOTE: --bare + json hits
   # a broken auth path on some CLI versions (error envelope "Not logged in"),
   # so each layer checks the envelope and degrades to the next; plain text
@@ -920,7 +930,7 @@ review_codex() {
   local payload jl out anchor jrc fbrc COMPLETE
   anchor=$(codex_anchor) || return 2
   printf '%s\n' "$anchor" >> "$ANCHOR_FILE"  # parent-side EXIT trap removes it (subshell can't set vars)
-  payload=$(printf '%s\n\n--- DIFF (base=%s head=%s) ---\n%s\n' "$PROMPT" "$BASE" "$HEAD_REF" "$DIFF")
+  payload=$(review_payload) || return 2
   # payload travels via STDIN — `codex exec -` reads the prompt from stdin
   # (CLI 0.153 contract), so argv carries flags only, never the diff
   # (constitution: secrets never in argv; audit run-1 codex.payload-via-argv,
@@ -1261,6 +1271,7 @@ PYORD
   [[ -z "$(owned_by_other "$FC" 99 MY-WT)" ]]   || { echo "selftest FAILED — stale foreign run must NOT be flagged"; rm -f "$FA" "$FB" "$FC"; exit 3; }
   rm -f "$FA" "$FB" "$FC"
   [[ "$(sweep_classify 0)" == ok ]]   || { echo "selftest FAILED — classify(0)"; exit 3; }
+  [[ "$(sweep_classify 5)" == refused ]] || { echo "selftest FAILED — classify(5)"; exit 3; }
   [[ "$(sweep_classify 4)" == skip ]] || { echo "selftest FAILED — classify(4)"; exit 3; }
   [[ "$(sweep_classify 1)" == fail ]] || { echo "selftest FAILED — classify(1)"; exit 3; }
   [[ "$(sweep_classify 2)" == fail ]] || { echo "selftest FAILED — classify(2) must be fail, not skip (exit 2 = real error)"; exit 3; }
@@ -2995,45 +3006,24 @@ echo "$OUT"
 echo "────────────────────────"
 
 # ---- verdict (fail closed) ----------------------------------------------------
-# The verdict is a LINE that starts with "VERDICT:" — Law 2 has reviewers END
-# with exactly one such line, so a mid-line mention is prose, never a verdict
-# candidate, and the token after it must be exact. (Rounds 1→3, 2026-11-09:
-# the substring glob, then a greedy strip, each let a REVISE reason carrying a
-# later "VERDICT: APPROVED" flip the gate fail-open; line-anchoring + exact
-# token closes the class. The last verdict line wins per protocol; a final
-# malformed mention — "VERDICT: REVISED" — fails closed instead of silently
-# falling back to an earlier quoted verdict. Fixture note: "ok VERDICT: X" —
-# verdict text with leading junk — is NOT protocol output and parses as no
-# verdict; Law 2's line format is the contract.)
-VERDICT=$(printf '%s\n' "$OUT" | awk '
-  toupper($0) ~ /^[ \t]*VERDICT:[ \t]*(APPROVED|REVISE)/ { v = $0 }
-  END {
-    token = ""
-    if (v != "") {
-      line = toupper(v); sub(/^[ \t]*VERDICT:[ \t]*/, "", line)
-      if      (line ~ /^APPROVED([^A-Z]|$)/) token = "APPROVED"
-      else if (line ~ /^REVISE([^A-Z]|$)/)   token = "REVISE"
-    }
-    print token
-  }')
+# The final nonblank line is the verdict. An invalid last line cannot revive
+# an earlier candidate. Deterministic approvals are emitted by this script.
+VERDICT_LINE=$(printf '%s\n' "$OUT" | awk 'NF {v=$0} END {sub(/\r$/, "", v); print v}')
+VERDICT=""
+case "$VERDICT_LINE" in
+  "VERDICT: APPROVED") VERDICT=APPROVED;;
+  "VERDICT: REVISE — "?*) VERDICT=REVISE;;
+  "VERDICT: APPROVED — deterministic review lane ("*)
+    [[ "$DETERMINISTIC_APPROVE" == 1 ]] && VERDICT=APPROVED;;
+esac
 case "$VERDICT" in
   APPROVED) RESULT="GATE: APPROVED  (reviewer: $WHO)"; RC=0;;
   REVISE)   RESULT="GATE: REVISE    (reviewer: $WHO) — fix and re-gate"; RC=1;;
   *)        RESULT="GATE: NO VERDICT PARSED (reviewer: $WHO) — treating as REVISE (fail closed)"; RC=$((MODEL_REVIEW_RC ? MODEL_REVIEW_RC : 1));;
 esac
 echo "$RESULT"
-# the posted trailer carries the FULL matched verdict line — token + reason —
-# not the bare token: humans and external parsers read the line shape
-# (reconciliation PR round-1). Boundary-checked and gated on the STRICT token:
-# a malformed line (VERDICT: APPROVEDLY) must not ride the trailer while the
-# gate result says NO VERDICT PARSED (round-2).
-if [[ -n "$VERDICT" ]]; then
-  VERDICT_LINE=$(printf '%s\n' "$OUT" | awk '
-    toupper($0) ~ /^[ \t]*VERDICT:[ \t]*(APPROVED|REVISE)([^A-Z]|$)/ { v = $0 }
-    END { if (v != "") print v }')
-else
-  VERDICT_LINE=""
-fi
+# Post the same line used to decide the result.
+[[ -n "$VERDICT" ]] || VERDICT_LINE=""
 
 # ---- token usage: display line + JSONL audit log -------------------------------
 usage_report() {
