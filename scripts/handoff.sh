@@ -92,14 +92,16 @@ no_nl() { if [[ "$2" == *$'\n'* || "$2" == *$'\r'* ]]; then die "$1 must be a si
 no_nl --task "$TASK"; no_nl --done "$DONE_S"; no_nl --todo "$TODO_S"; no_nl --resume "$RESUME"; no_nl --note "$NOTE"
 
 # --- rig repo and display path --
-if [[ -z "$RIG" ]]; then
-  here=$(cd "$(dirname "$0")" && pwd -P)
-  RIG=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repo: $here" 3
-fi
-git -C "$RIG" rev-parse --git-dir >/dev/null 2>&1 || die "not a git repo: $RIG" 3
-RIG_PRINT="$RIG"
-if [[ -d "$HOME/turbo-rig" && "$(cd "$HOME/turbo-rig" && pwd -P)" == "$(cd "$RIG" && pwd -P)" ]]; then
-  RIG_PRINT='~/turbo-rig'
+if (( ! SELFTEST )); then
+  if [[ -z "$RIG" ]]; then
+    here=$(cd "$(dirname "$0")" && pwd -P)
+    RIG=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repo: $here" 3
+  fi
+  git -C "$RIG" rev-parse --git-dir >/dev/null 2>&1 || die "not a git repo: $RIG" 3
+  RIG_PRINT="$RIG"
+  if [[ -d "$HOME/turbo-rig" && "$(cd "$HOME/turbo-rig" && pwd -P)" == "$(cd "$RIG" && pwd -P)" ]]; then
+    RIG_PRINT='~/turbo-rig'
+  fi
 fi
 
 # One fetch per verb, then ONE snapshot SHA ($BASE) for every eligibility check, tree
