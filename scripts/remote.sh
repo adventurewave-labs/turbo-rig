@@ -486,10 +486,10 @@ IBMOCK
   }
   ibcase happy 0 ran
   # contract pin: compounds as ONE argument execute with live operators, under
-  # an isolated HOME (the mock's ssh runs locally — real HOME must stay untouched)
+  # an isolated HOME. A non-login shell keeps host profile scripts out of the fixture.
   d2=$(mktemp -d); log2=$(mktemp); rc2=0; mkdir -p "$d2/mockhome"
   env PATH="$ibmock:$PATH" HOME="$d2/mockhome" IBMOCK_LOG="$log2" IBMOCK_HOME="$ibmock/src" \
-    bash "$0" --lane instabox --dir "$d2" --out remote-out run -- bash -lc 'mkdir -p remote-out && echo compound-ok > remote-out/c.txt' >/dev/null 2>&1 || rc2=$?
+    bash "$0" --lane instabox --dir "$d2" --out remote-out run -- bash -c 'mkdir -p remote-out && echo compound-ok > remote-out/c.txt' >/dev/null 2>&1 || rc2=$?
   # the && rides ONE argument through the stdin script — this fails if any
   # transport layer ever flattens it back into separate words
   { [[ "$rc2" == 0 ]] && grep -q '^ran:' "$log2" && [[ -f "$d2/mockhome/work/remote-out/c.txt" ]] ; } \
