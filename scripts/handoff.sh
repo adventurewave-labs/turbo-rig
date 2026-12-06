@@ -328,7 +328,7 @@ do_out() {
       say "AUTOPICKUP marked — IF a dispatcher watches this repo it will claim and work this on its own. No dispatcher is shipped in this repo: without one the bundle waits on the handoff/<slug> branch until a session claims it (list shows it)."
     fi
     say "paste in your ops channel (Slack/Telegram/wherever the plane listens):"
-    say "  Pick up handoff branch $branch — bundle handoffs/$name per handoffs/README.md. Claim: ~/turbo-rig/scripts/handoff.sh claim $name --push. Continue $br, gate, open a PR, do not merge."
+    say "  Pick up handoff branch $branch — bundle handoffs/$name per handoffs/README.md. Claim with ~/turbo-rig/scripts/handoff.sh claim $name --rig <your-private-ledger-checkout> --push. Continue $br, gate, open a PR, do not merge."
     say "now: commit/push any project WIP, then close the lid. The Mac session suspends — leave it parked once the plane claims."
   else
     say "branch push FAILED (guard or network). Bundle is safe on local branch $branch."
