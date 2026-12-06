@@ -1,0 +1,6 @@
+.worktrees/
+.env
+.env.*
+*.log
+__pycache__/
+remote-out/
