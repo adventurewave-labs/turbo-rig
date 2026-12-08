@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Stage npm release
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  stage:
     if: github.repository == 'adventurewave-labs/turbo-rig' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -24,7 +24,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          # Bundles npm 11.21.3, which supports staged publishing over OIDC.
+          node-version: '24.23.0'
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Verify the kit version and pack the launcher
@@ -52,5 +53,5 @@ jobs:
           ./node_modules/.bin/turbo-rig --check
 
           printf 'NPM_ARCHIVE=%s\n' "$archive" >> "$GITHUB_ENV"
-      - name: Publish the verified tarball with npm trusted publishing
-        run: npm publish "$NPM_ARCHIVE" --access public --tag latest --ignore-scripts
+      - name: Stage the verified tarball for maintainer approval
+        run: npm stage publish "$NPM_ARCHIVE" --access public --tag latest --ignore-scripts
