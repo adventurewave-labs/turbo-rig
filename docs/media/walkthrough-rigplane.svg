@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
   <title id="title">Start in the cockpit. Run on Rigplane.</title>
-  <desc id="desc">The cockpit connects to a persistent Linux Rigplane VPS with DevPod or SSH. The OpenClaw Gateway on Rigplane starts scheduled scripts or agent jobs. Configured Slack channels get run summaries and alerts. Teams and clients also use shared threads to discuss requirements, ask questions, review results, and agree on next steps. The cockpit and worker share a project Git remote for commits and a separate private ledger for handoffs. These OpenClaw and Slack integrations are configured by the operator.</desc>
+  <desc id="desc">The cockpit connects to a persistent Linux Rigplane VPS with DevPod or SSH. OpenClaw starts scheduled scripts or agent jobs. These send configured reports and failure alerts to Slack. Teams and clients can @mention an AI bot in an authorized Slack thread to request development work. OpenClaw routes that message to the agent on Rigplane. Follow progress and discuss results in Slack. The branch, review and human merge stay in GitHub.</desc>
   <defs>
     <linearGradient id="ink" x2="1" y2="1">
       <stop stop-color="#111d2d"/>
@@ -42,19 +42,22 @@
   <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
   <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">THE EXECUTION PLANE</text>
   <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Start in the cockpit. Run on Rigplane.</text>
-  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Move heavy work to a VPS and keep recurring jobs running when the cockpit closes.</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Move heavy work to a VPS and collaborate with AI bots in Slack.</text>
   <path class="edge" d="M427 269H771" marker-end="url(#arrow)"/>
   <path class="signal" d="M427 269H771" pathLength="1" stroke="#f5bc69" style="--delay:0.15s"/>
   <path class="edge" d="M771 309H428" marker-end="url(#arrow)"/>
   <path class="signal" d="M771 309H428" pathLength="1" stroke="#8cddc4" style="--delay:1.70s"/>
-  <path class="edge" d="M958 339V349Q958 356 951 356H218Q211 356 211 363V374" marker-end="url(#arrow)"/>
-  <path class="signal" d="M958 339V349Q958 356 951 356H218Q211 356 211 363V374" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
-  <path class="edge" d="M376 428H428" marker-end="url(#arrow)"/>
-  <path class="signal" d="M376 428H428" pathLength="1" stroke="#8cddc4" style="--delay:0.68s"/>
-  <path class="edge" d="M764 428H816" marker-end="url(#arrow)"/>
-  <path class="signal" d="M764 428H816" pathLength="1" stroke="#f5bc69" style="--delay:1.08s"/>
+  <path class="edge" d="M958 339V345Q958 351 952 351H217Q211 351 211 357V365" marker-end="url(#arrow)"/>
+  <path class="signal" d="M958 339V345Q958 351 952 351H217Q211 351 211 357V365" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
+  <path class="edge" d="M376 425H428" marker-end="url(#arrow)"/>
+  <path class="signal" d="M376 425H428" pathLength="1" stroke="#8cddc4" style="--delay:0.68s"/>
+  <path class="edge" d="M764 425H816" marker-end="url(#arrow)"/>
+  <path class="signal" d="M764 425H816" pathLength="1" stroke="#f5bc69" style="--delay:1.08s"/>
+  <path class="edge" d="M988 513V520Q988 529 979 529H220Q211 529 211 520V513" marker-end="url(#arrow)"/>
+  <path class="signal" d="M988 513V520Q988 529 979 529H220Q211 529 211 520V513" pathLength="1" stroke="#f5bc69" style="--delay:1.70s"/>
   <text x="600" y="254" class="edge-label" fill="#f5bc69" text-anchor="middle">DevPod / SSH to VPS</text>
   <text x="599" y="330" class="edge-label" fill="#bfcedb" text-anchor="middle">Checks and selected results</text>
+  <text x="601" y="534" class="edge-label" fill="#f5bc69" text-anchor="middle">@mentions route work to the agent</text>
   <g class="card"><rect x="46" y="231" width="381" height="108" rx="11" fill="#302b2c" stroke="#986f43"/>
   <text x="65" y="258" class="eyebrow" fill="#f5bc69" text-anchor="start">PLAN AND STEER</text>
   <text x="65" y="291" class="card-title" fill="#fff6e5" text-anchor="start">Cockpit</text>
@@ -65,29 +68,27 @@
   <text x="790" y="291" class="card-title" fill="#fff6e5" text-anchor="start">Rigplane (VPS)</text>
   <text x="790" y="322" class="card-copy" fill="#bfcedb" text-anchor="start">Build, test and run background jobs</text>
   </g>
-  <g class="card"><rect x="46" y="374" width="330" height="136" rx="11" fill="#142b34" stroke="#527f7d"/>
-  <text x="65" y="401" class="eyebrow" fill="#8cddc4" text-anchor="start">GATEWAY ON THE VPS</text>
-  <text x="65" y="434" class="card-title" fill="#fff6e5" text-anchor="start">OpenClaw scheduler</text>
-  <text x="65" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Starts jobs on a schedule</text>
+  <g class="card"><rect x="46" y="365" width="330" height="148" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="65" y="392" class="eyebrow" fill="#8cddc4" text-anchor="start">GATEWAY ON THE VPS</text>
+  <text x="65" y="425" class="card-title" fill="#fff6e5" text-anchor="start">OpenClaw</text>
+  <text x="65" y="456" class="card-copy" fill="#bfcedb" text-anchor="start">Schedule jobs</text>
+  <text x="65" y="480" class="card-copy" fill="#bfcedb" text-anchor="start">Route chat to AI bots</text>
   </g>
-  <g class="card"><rect x="428" y="374" width="336" height="136" rx="11" fill="#142b34" stroke="#527f7d"/>
-  <text x="447" y="401" class="eyebrow" fill="#8cddc4" text-anchor="start">SCRIPTS OR AGENT JOBS</text>
-  <text x="447" y="434" class="card-title" fill="#fff6e5" text-anchor="start">Automations</text>
-  <text x="447" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Health checks, backups, reports</text>
+  <g class="card"><rect x="428" y="365" width="336" height="148" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="447" y="392" class="eyebrow" fill="#8cddc4" text-anchor="start">SCRIPTS OR AGENT JOBS</text>
+  <text x="447" y="425" class="card-title" fill="#fff6e5" text-anchor="start">Automations</text>
+  <text x="447" y="456" class="card-copy" fill="#bfcedb" text-anchor="start">Health checks, backups, reports</text>
   </g>
-  <g class="card"><rect x="816" y="374" width="338" height="136" rx="11" fill="#302b2c" stroke="#986f43"/>
-  <text x="835" y="401" class="eyebrow" fill="#f5bc69" text-anchor="start">TEAMS AND CLIENTS</text>
-  <text x="835" y="434" class="card-title" fill="#fff6e5" text-anchor="start">Slack</text>
-  <text x="835" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Run reports and failure alerts</text>
-  <text x="835" y="489" class="card-copy" fill="#bfcedb" text-anchor="start">Discuss, review and plan in threads</text>
+  <g class="card"><rect x="816" y="365" width="338" height="148" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="835" y="392" class="eyebrow" fill="#f5bc69" text-anchor="start">TEAMS AND CLIENTS</text>
+  <text x="835" y="425" class="card-title" fill="#fff6e5" text-anchor="start">Slack</text>
+  <text x="835" y="456" class="card-copy" fill="#bfcedb" text-anchor="start">Get reports and alerts</text>
+  <text x="835" y="480" class="card-copy" fill="#bfcedb" text-anchor="start">@mention AI bots to build</text>
+  <text x="835" y="504" class="card-copy" fill="#bfcedb" text-anchor="start">Review progress in threads</text>
   </g>
-  <g class="card"><rect x="46" y="521" width="540" height="72" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="65" y="548" class="eyebrow" fill="#bfcedb" text-anchor="start">SHARED PROJECT GIT</text>
-  <text x="65" y="581" class="card-title" fill="#fff6e5" text-anchor="start">Branch → PR → human merge</text>
-  </g>
-  <g class="card"><rect x="614" y="521" width="540" height="72" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="633" y="548" class="eyebrow" fill="#bfcedb" text-anchor="start">SEPARATE PRIVATE HANDOFF LEDGER</text>
-  <text x="633" y="581" class="card-title" fill="#fff6e5" text-anchor="start">Ship → claim → heartbeat → done</text>
-  </g>
-  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">Configure OpenClaw and Slack on your VPS. For temporary workers, use Codespaces, Cloud Shell or InstaBox.</text>
+  <text x="46" y="571" class="eyebrow" fill="#8cddc4" text-anchor="start">PROJECT GIT</text>
+  <text x="171" y="571" class="footer" fill="#bfcedb" text-anchor="start">Branch → PR → human merge</text>
+  <text x="622" y="571" class="eyebrow" fill="#8cddc4" text-anchor="start">PRIVATE HANDOFF LEDGER</text>
+  <text x="844" y="571" class="footer" fill="#bfcedb" text-anchor="start">Ship → claim → heartbeat → done</text>
+  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">Configure OpenClaw and bot access for your Slack channels. GitHub records review and the merge decision.</text>
 </svg>
