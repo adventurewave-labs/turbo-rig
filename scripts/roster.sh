@@ -44,7 +44,7 @@ families_in() {  # every family the name matches (a name can match several — t
 }
 
 stamp_all() {  # WORKHORSE FRONTIER RESERVE → atomic all-three stamp (tmp file + mv)
-  /usr/bin/python3 - "$AG" "$WORKHORSE" "$FRONTIER" "$RESERVE" <<'PY'
+  python3 - "$AG" "$WORKHORSE" "$FRONTIER" "$RESERVE" <<'PY'
 import re, sys
 path, values = sys.argv[1], sys.argv[2:5]
 lines = open(path).readlines()
@@ -167,7 +167,7 @@ do_selftest() {
   local A="$T/A"
   # Normalize to the SHIPPED (unset) state first — the interesting path is
   # placeholder→stamp, and the repo's own constitution may be stamped locally.
-  /usr/bin/python3 - "$A" <<'PY'
+  python3 - "$A" <<'PY'
 import re, sys
 p = sys.argv[1]
 s = open(p).read()
@@ -200,7 +200,7 @@ PY
   #     (normalize this copy too — the repo's own constitution may be stamped)
   local A2
   A2="$T/B"; cp "$AG" "$A2"
-  /usr/bin/python3 - "$A2" <<'PY'
+  python3 - "$A2" <<'PY'
 import re, sys
 p = sys.argv[1]
 s = open(p).read()
@@ -208,7 +208,7 @@ for slot in ("workhorse", "frontier", "reserve"):
     s = re.sub(r"<!-- roster:%s -->[^|]*" % slot, "_(roster:%s unset)_" % slot, s)
 open(p, "w").write(s)
 PY
-  /usr/bin/python3 - "$A2" <<'PY'
+  python3 - "$A2" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
 open(p, "w").write(s.replace("_(roster:frontier unset)_", "row broken — no cell"))

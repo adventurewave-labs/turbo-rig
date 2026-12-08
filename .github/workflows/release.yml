@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   tarball:
+    # This is the final repository slug after the private staging repository is renamed.
     if: github.repository == 'adventurewave-labs/turbo-rig'
     permissions:
       contents: write
@@ -31,7 +32,7 @@ jobs:
           set -euo pipefail
           bash install.sh --selftest
           bash scripts/roster.sh selftest
-          for script in review handoff qa-report merge-qa remote rig-log spec-init; do
+          for script in review handoff qa-report merge-qa remote rig-log spec-init secret; do
             bash "scripts/$script.sh" --selftest
           done
       - name: Build release archive and checksum

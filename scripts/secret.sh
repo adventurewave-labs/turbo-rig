@@ -51,7 +51,7 @@ _warn_file() {
   echo "WARNING: no encrypted secret store available — using a chmod-600 PLAINTEXT file at $FILE_STORE." >&2
   echo "  macOS: Keychain is built in ('security').  Linux desktop: install secret-tool (libsecret)." >&2
   echo "  Headless server: install age ('apt install age' — one static binary) for an encrypted store." >&2
-  echo "  Codespaces/CI: use GitHub environment secrets (env vars) — nothing to store here." >&2 >&2
+  echo "  Codespaces/CI: use GitHub environment secrets (env vars) — nothing to store here." >&2
 }
 
 _age_ensure() {

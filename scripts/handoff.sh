@@ -93,12 +93,14 @@ no_nl --task "$TASK"; no_nl --done "$DONE_S"; no_nl --todo "$TODO_S"; no_nl --re
 
 # --- rig repo and display path --
 if (( ! SELFTEST )); then
+  kit=$(cd "$(dirname "$0")/.." && pwd -P)
   if [[ -z "$RIG" ]]; then
-    here=$(cd "$(dirname "$0")" && pwd -P)
-    RIG=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repo: $here" 3
+    RIG=$(git -C "$kit" rev-parse --show-toplevel 2>/dev/null) || die "provide a ledger checkout with --rig (no git repo at $kit)" 3
   fi
+  printf -v HANDOFF_CMD 'bash %q' "$kit/scripts/handoff.sh"
+  printf -v LEDGER_ARG '%q' "$RIG"
   git -C "$RIG" rev-parse --git-dir >/dev/null 2>&1 || die "not a git repo: $RIG" 3
-  RIG_PRINT="$RIG"
+  RIG_PRINT="$LEDGER_ARG"
   if [[ -d "$HOME/turbo-rig" && "$(cd "$HOME/turbo-rig" && pwd -P)" == "$(cd "$RIG" && pwd -P)" ]]; then
     RIG_PRINT='~/turbo-rig'
   fi
@@ -186,7 +188,7 @@ ledger_commit() {
 
 read_ledger() { # <ref> <path> -> bundle content from that ref
   git -C "$RIG" show "$1:$2" 2>/dev/null \
-    || die "not on the ledger ($1:$2) — fetch + run: $RIG_PRINT/scripts/handoff.sh list" 3
+    || die "not on the ledger ($1:$2) — fetch + run: $HANDOFF_CMD list --rig $LEDGER_ARG" 3
 }
 
 # append_log <src-ref> <path> <line> -> path of a temp file with the new content
@@ -270,7 +272,7 @@ do_out() {
   {
     printf '# Handoff bundle: %s\n\n' "${TASK:-$SLUG}"
     printf '**From:** %s (cockpit) · **To:** plane · **Written:** %s\n' "$(hostname -s)" "$t"
-    printf '**Claim protocol:** spec §5.3 — `%s/scripts/handoff.sh claim %s --push` (works from the shipped branch), heartbeat at least every 30 min (`heartbeat %s --push`), close with `done %s --push`. Humans merge PRs (Law 3).\n' "$RIG_PRINT" "$name" "$name" "$name"
+    printf '**Claim protocol:** set `rig` to your kit install and `ledger` to your private ledger checkout. Claim with `bash "$rig/scripts/handoff.sh" claim %s --rig "$ledger" --push`, then use `bash "$rig/scripts/handoff.sh" heartbeat %s --rig "$ledger" --push` at least every 30 min and `bash "$rig/scripts/handoff.sh" done %s --rig "$ledger" --push` to close. Humans merge PRs (Law 3).\n' "$name" "$name" "$name"
     if [[ $AUTOPICKUP == 1 ]]; then
       printf '**Autopickup:** yes — the plane may claim and work this bundle with NO human ping (worker: claim → work → gate → PR → done; report via the ops channel; never merge).\n'
     fi
@@ -292,8 +294,8 @@ do_out() {
     if [[ -n "$sess" ]]; then printf -- '- Session outputs: %s\n' "$sess"; fi
     printf '\n'
     if [[ -z "$BODY" ]]; then
-      printf '## Definition of done\n\n1. TODO — concrete, checkable outcome\n2. Gate: `bash %s/scripts/review.sh --pr <n>`; on REVISE, fix and re-gate\n3. On APPROVED: `%s/scripts/handoff.sh done %s --note "PR #<n> APPROVED, awaiting human merge" --push`\n4. Do NOT merge the PR (Law 3)\n\n' "$RIG_PRINT" "$RIG_PRINT" "$name"
-      printf '## Resume instructions\n\n%s\n\n' "${RESUME:-cd $RIG_PRINT && git pull; then clone/fetch the project repo above and checkout $br.}"
+      printf '## Definition of done\n\n1. TODO — concrete, checkable outcome\n2. Gate: `bash "$rig/scripts/review.sh" --pr <n>`; on REVISE, fix and re-gate\n3. On APPROVED: `bash "$rig/scripts/handoff.sh" done %s --rig "$ledger" --note "PR #<n> APPROVED, awaiting human merge" --push`\n4. Do NOT merge the PR (Law 3)\n\n' "$name"
+      printf '## Resume instructions\n\n%s\n\n' "${RESUME:-Clone or fetch the project repo above and check out $br.}"
     fi
     printf 'If anything contradicts reality, stop and add a `## blocked` section here instead of improvising.\n\n'
     printf '## Log\n\n- %s %s: written (handoff.sh out)\n' "$t" "$(hostname -s)"
@@ -330,7 +332,7 @@ do_out() {
       say "AUTOPICKUP marked — IF a dispatcher watches this repo it will claim and work this on its own. No dispatcher is shipped in this repo: without one the bundle waits on the handoff/<slug> branch until a session claims it (list shows it)."
     fi
     say "paste in your ops channel (Slack/Telegram/wherever the plane listens):"
-    say "  Pick up handoff branch $branch — bundle handoffs/$name per handoffs/README.md. Claim with ~/turbo-rig/scripts/handoff.sh claim $name --rig <your-private-ledger-checkout> --push. Continue $br, gate, open a PR, do not merge."
+    say "  Pick up handoff branch $branch — bundle handoffs/$name per handoffs/README.md. Set rig and ledger to the plane’s local paths, then run bash \"\$rig/scripts/handoff.sh\" claim $name --rig \"\$ledger\" --push. Continue $br, gate, open a PR, do not merge."
     say "now: commit/push any project WIP, then close the lid. The Mac session suspends — leave it parked once the plane claims."
   else
     say "branch push FAILED (guard or network). Bundle is safe on local branch $branch."
@@ -445,7 +447,7 @@ do_push() {
     fi
     fetch_origin   # origin/main moved (plane wires every 30 min) — loop rebuilds on the fresh tip
   done
-  die "push to main rejected 3x (guard? race?) — from your own Terminal: $RIG_PRINT/scripts/handoff.sh push $SLUG" 1
+  die "push to main rejected 3x (guard? race?) — from your own Terminal: $HANDOFF_CMD push $SLUG --rig $LEDGER_ARG" 1
 }
 
 # --- plane verbs ------------------------------------------------------------------
@@ -530,7 +532,7 @@ do_claim() {
   if src=$(bundle_src "$n"); then :; else
     local rc=$?
     if [[ $rc -eq 4 ]]; then exit 4; fi   # ambiguous ledger — bundle_src already said why
-    die "not on the ledger or any handoff branch: $n — see $RIG_PRINT/scripts/handoff.sh list" 3
+    die "not on the ledger or any handoff branch: $n — see $HANDOFF_CMD list --rig $LEDGER_ARG" 3
   fi
   if [[ "$src" == "$BASE" ]]; then
     rmp="handoffs/$n"                       # unclaimed on main: a plain move
@@ -609,10 +611,10 @@ selftest() {
   git -C "$T/rig" add .seed handoffs && git -C "$T/rig" commit -qm seed
   git -C "$T/rig" push -q origin main
   git init -q -b feat "$T/proj" && echo wip > "$T/proj/f" && git -C "$T/proj" add f && git -C "$T/proj" commit -qm wip
-  mkdir -p "$T/rig/scripts"; S="$T/rig/scripts/handoff.sh"; cp "$0" "$S"; chmod +x "$S"
+  mkdir -p "$T/kit/scripts"; S="$T/kit/scripts/handoff.sh"; cp "$0" "$S"; chmod +x "$S"
   # a second checkout = the plane picking up from another machine
   git init -q "$T/plane" && git -C "$T/plane" remote add origin "$T/origin.git"
-  mkdir -p "$T/plane/scripts"; SP="$T/plane/scripts/handoff.sh"; cp "$0" "$SP"; chmod +x "$SP"
+  mkdir -p "$T/plane-kit/scripts"; SP="$T/plane-kit/scripts/handoff.sh"; cp "$0" "$SP"; chmod +x "$SP"
   NAME="$(date -u +%F)-st-slug.md"; NAME2="$(date -u +%F)-np-slug.md"; NAME4="$(date -u +%F)-k-slug.md"
   NAME5="$(date -u +%F)-rb-slug.md"; NAME6="$(date -u +%F)-rc-slug.md"; NAME7="$(date -u +%F)-s1-slug.md"
   NAME8="$(date -u +%F)-am-slug.md"; NAME9="$(date -u +%F)-fb-slug.md"; NAME10="$(date -u +%F)-nl-slug.md"; NAME11="$(date -u +%F)-nh-slug.md"
@@ -621,6 +623,11 @@ selftest() {
   ck() { local out; if out=$(eval "$2" 2>&1); then ok_n=$((ok_n+1)); else fail_n=$((fail_n+1)); printf 'FAIL: %s\n%s\n' "$1" "$out" >&2; fi; }
 
   ck "dry-run renders header"    "bash '$S' out st-slug --rig '$T/rig' --repo '$T/proj' --task 'fix the loop' --dry-run | grep -q 'Handoff bundle: fix the loop'"
+  ck "bundle separates the installed kit from the private ledger" "bash '$S' out st-slug --rig '$T/rig' --repo '$T/proj' --task 'fix the loop' --dry-run >'$T/bundle.md' &&
+    grep -Fq 'bash \"\$rig/scripts/handoff.sh\" claim $NAME --rig \"\$ledger\" --push' '$T/bundle.md' &&
+    grep -Fq 'bash \"\$rig/scripts/handoff.sh\" done $NAME --rig \"\$ledger\"' '$T/bundle.md' &&
+    grep -Fq 'bash \"\$rig/scripts/review.sh\" --pr <n>' '$T/bundle.md' &&
+    ! grep -Fq '$T/rig/scripts/' '$T/bundle.md'"
   ck "dry-run stages nothing"    "! git -C '$T/rig' rev-parse -q --verify refs/heads/handoff/st-slug >/dev/null 2>&1"
   ck "out prints bundle name"    "[ \"\$(bash '$S' out st-slug --rig '$T/rig' --repo '$T/proj' --task 'fix the loop' --done a --todo b --resume 'cd x')\" = '$NAME' ]"
   ck "branch shipped to origin"  "git -C '$T/rig' fetch -q origin && git -C '$T/rig' rev-parse -q --verify origin/handoff/st-slug >/dev/null"

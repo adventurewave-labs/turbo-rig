@@ -23,6 +23,8 @@ fail() { echo "feature turbo-rig: $*" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || fail "curl required"
 command -v tar  >/dev/null 2>&1 || fail "tar required"
 command -v python3 >/dev/null 2>&1 || fail "python3 required"
+command -v node >/dev/null 2>&1 || fail "node required"
+command -v npm >/dev/null 2>&1 || fail "npm required"
 if [[ -z "${VERSION:-}" ]]; then
   metadata="$(dirname "${BASH_SOURCE[0]}")/devcontainer-feature.json"
   VERSION="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["options"]["version"]["default"])' "$metadata")" \
@@ -95,6 +97,10 @@ if [[ -d "$RIG_HOME" ]]; then
   [[ -z "$(ls -A "$RIG_HOME" 2>/dev/null)" || -f "$RIG_HOME/scripts/bootstrap.sh" ]] \
     || fail "refusing to replace $RIG_HOME — not empty and not a turbo-rig install (no scripts/bootstrap.sh marker)"
 fi
+unset GITHUB_TOKEN
+# Install into the global npm prefix as root before wiring the user's spine.
+command -v claude >/dev/null 2>&1 || npm install -g @anthropic-ai/claude-code
+command -v codex >/dev/null 2>&1 || npm install -g @openai/codex
 rm -rf "$RIG_HOME"
 mv "$T/x/turbo-rig" "$RIG_HOME"
 
@@ -102,7 +108,6 @@ mv "$T/x/turbo-rig" "$RIG_HOME"
 # live in root's home. The paths travel as EXPORTED ENV VARS (su -m preserves
 # the environment), never interpolated into the -c string — a quote in any
 # install path can then not smuggle commands into the remote user's shell.
-unset GITHUB_TOKEN
 export RIG_WIRE_SCRIPT="$RIG_HOME/scripts/bootstrap.sh"
 export RIG_WIRE_HOME="$REMOTE_HOME"
 su -s /bin/bash -m "$REMOTE_USER" -c 'HOME="$RIG_WIRE_HOME" bash "$RIG_WIRE_SCRIPT" --wire' \
