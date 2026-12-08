@@ -110,7 +110,8 @@ mv "$T/x/turbo-rig" "$RIG_HOME"
 # install path can then not smuggle commands into the remote user's shell.
 export RIG_WIRE_SCRIPT="$RIG_HOME/scripts/bootstrap.sh"
 export RIG_WIRE_HOME="$REMOTE_HOME"
-su -s /bin/bash -m "$REMOTE_USER" -c 'HOME="$RIG_WIRE_HOME" bash "$RIG_WIRE_SCRIPT" --wire' \
+# The build working directory may be inaccessible to the remote user.
+su -s /bin/bash -m "$REMOTE_USER" -c 'export HOME="$RIG_WIRE_HOME"; cd "$HOME" && bash "$RIG_WIRE_SCRIPT" --wire' \
   || fail "bootstrap --wire failed for $REMOTE_USER"
 
 echo "feature turbo-rig: $VERSION → $RIG_HOME (sha256 verified), spine wired for $REMOTE_USER"
