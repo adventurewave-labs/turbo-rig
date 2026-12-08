@@ -14,7 +14,7 @@ directory. Use a fresh directory if you already have a checkout or installation.
 
 ```bash
 rig_installer="$(mktemp)"
-curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig-kit/v0.6.0/install.sh -o "$rig_installer"
+curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.0/install.sh -o "$rig_installer"
 less "$rig_installer"
 RIG_VERSION=v0.6.0 bash "$rig_installer" --check
 RIG_VERSION=v0.6.0 bash "$rig_installer"

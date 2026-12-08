@@ -19,7 +19,7 @@
 #   remote.sh cleanup-stale                               # delete rig boxes >1d old
 #   remote.sh --selftest                                  # offline
 #
-# Codespace lane: repo $REMOTE_REPO (default adventurewave-labs/turbo-rig-kit), machine
+# Codespace lane: repo $REMOTE_REPO (default adventurewave-labs/turbo-rig), machine
 # $REMOTE_MACHINE (default basicLinux32gb), name rig-remote-<ts>. Free tier:
 # personal accounts include monthly core-hours — short jobs cost minutes.
 # Cloud Shell lane: `gcloud cloud-shell ssh --command`; free weekly quota;
@@ -38,7 +38,7 @@
 
 set -euo pipefail
 
-LANE=codespace DIR="" OUT="remote-out" MODE="" SELFTEST=0 REMOTE_REPO_DEFAULT="adventurewave-labs/turbo-rig-kit"
+LANE=codespace DIR="" OUT="remote-out" MODE="" SELFTEST=0 REMOTE_REPO_DEFAULT="adventurewave-labs/turbo-rig"
 REMOTE_REPO="${REMOTE_REPO:-$REMOTE_REPO_DEFAULT}"
 REMOTE_MACHINE="${REMOTE_MACHINE:-basicLinux32gb}"
 REMOTE_WAIT="${REMOTE_WAIT:-300}"

@@ -11,7 +11,7 @@
 # Git, Bash, Python 3, Node.js (with npm), curl, tar and a SHA-256 tool are required.
 set -uo pipefail
 
-REPO="adventurewave-labs/turbo-rig-kit"
+REPO="adventurewave-labs/turbo-rig"
 RIG_HOME="${RIG_HOME:-$HOME/turbo-rig}"
 # normalize: strip trailing slashes — with one, "staging beside the target"
 # can resolve inside the target and a later force-delete removes the old

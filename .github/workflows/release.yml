@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   tarball:
-    if: github.repository == 'adventurewave-labs/turbo-rig-kit'
+    if: github.repository == 'adventurewave-labs/turbo-rig'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -49,3 +49,11 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes "See the [Quickstart](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/QUICKSTART.md)." \
             "$archive" "$archive.sha256"
+
+  feature:
+    needs: tarball
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/feature.yml
