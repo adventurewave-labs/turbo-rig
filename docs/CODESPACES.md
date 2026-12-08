@@ -41,9 +41,13 @@ printf '%s\n' "$bundle"
 ```
 
 Take that bundle name to the rigplane. Set `rig` and `ledger` to their local
-paths, then claim the handoff and switch to the pushed branch.
+paths and replace the example bundle name below. Claim the handoff and switch
+to the pushed branch. This example uses Codex as the builder and Claude Code as
+the reviewer. Use the family that actually built the change and an independent
+reviewer.
 
 ```bash
+bundle='YYYY-MM-DD-first-handoff.md'
 bash "$rig/scripts/handoff.sh" claim "$bundle" --rig "$ledger" --plane rigplane --push
 cd /path/to/project
 git fetch origin
@@ -51,14 +55,24 @@ git switch --track origin/first-handoff
 bash "$rig/scripts/review.sh" --base main --builder-family openai --reviewer claude
 ```
 
-After independent approval, push any fixes and open your PR. Close the ledger
-entry using the PR number. A human reviews the PR and decides when to merge.
+Fix any findings, commit the fixes, and repeat the branch gate until the latest
+commit is approved. Then push that approved commit and open the PR. Run the PR
+gate to attach a receipt to its current head.
 
 ```bash
 git push
 gh pr create --base main --fill
+pr=$(gh pr view --json number --jq .number)
+bash "$rig/scripts/review.sh" --pr "$pr" --builder-family openai --reviewer claude
+```
+
+If the PR gate finds issues, fix them, push the new head, and rerun the PR gate.
+After approval, close the ledger entry. A human reviews the PR and decides when
+to merge.
+
+```bash
 bash "$rig/scripts/handoff.sh" done "$bundle" --rig "$ledger" --plane rigplane \
-  --note "PR ready for human review" --push
+  --note "PR #$pr approved by the gate and ready for human review" --push
 ```
 
 The [recorded demo](media/codespaces-demo.gif) uses the deterministic lane in
