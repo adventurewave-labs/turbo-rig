@@ -69,7 +69,7 @@ the project and ledger.
 | --- | --- |
 | Release archive | [Turbo Rig v0.6.0 and SHA-256 checksum](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.0) |
 | Docker image | `ghcr.io/adventurewave-labs/turbo-rig-public:0.6.0` |
-| Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.0` |
+| Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.1` |
 
 Add this entry to the `features` property of your `devcontainer.json`. The
 Feature installs the pinned v0.6.0 kit by default.
@@ -77,7 +77,7 @@ Feature installs the pinned v0.6.0 kit by default.
 ```json
 {
   "features": {
-    "ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.0": {}
+    "ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.1": {}
   }
 }
 ```
