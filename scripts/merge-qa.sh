@@ -987,7 +987,7 @@ GH_APP
   state_set test/pilot 2026-11-30T00:00:00Z
   local failed_pr_rc=0
   mkdir -p "$t/targeted-cli/scripts"
-  cp "${BASH_SOURCE[0]}" "${BASH_SOURCE[0]%/*}/rig-log.sh" "$t/targeted-cli/scripts/"
+  cp "${BASH_SOURCE[0]}" "$(dirname "${BASH_SOURCE[0]}")/rig-log.sh" "$t/targeted-cli/scripts/"
   : > "$t/targeted-cli/repos.txt"
   PATH="$t/app-bin:$PATH" RIG_STATE_DIR="$t" RIG_LOG="$t/targeted-cli/rig-log.jsonl" bash "$t/targeted-cli/scripts/merge-qa.sh" \
     --repo test/pilot --pr 999 2>/dev/null || failed_pr_rc=$?

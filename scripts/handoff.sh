@@ -95,7 +95,9 @@ no_nl --task "$TASK"; no_nl --done "$DONE_S"; no_nl --todo "$TODO_S"; no_nl --re
 if (( ! SELFTEST )); then
   kit=$(cd "$(dirname "$0")/.." && pwd -P)
   if [[ -z "$RIG" ]]; then
-    RIG=$(git -C "$kit" rev-parse --show-toplevel 2>/dev/null) || die "provide a ledger checkout with --rig (no git repo at $kit)" 3
+    top=$(git -C "$kit" rev-parse --show-toplevel 2>/dev/null) || top=""
+    [[ "$top" == "$kit" ]] || die "provide a ledger checkout with --rig (no kit git repo at $kit)" 3
+    RIG="$kit"
   fi
   printf -v HANDOFF_CMD 'bash %q' "$kit/scripts/handoff.sh"
   printf -v LEDGER_ARG '%q' "$RIG"
@@ -622,6 +624,9 @@ selftest() {
 
   ck() { local out; if out=$(eval "$2" 2>&1); then ok_n=$((ok_n+1)); else fail_n=$((fail_n+1)); printf 'FAIL: %s\n%s\n' "$1" "$out" >&2; fi; }
 
+  mkdir -p "$T/proj/archive/scripts"
+  cp "$S" "$T/proj/archive/scripts/"
+  ck "archive inside a project cannot infer it as a ledger" "bash '$T/proj/archive/scripts/handoff.sh' list 2>'$T/archive.txt'; [ \$? -eq 3 ] && grep -Fq 'provide a ledger checkout with --rig' '$T/archive.txt'"
   ck "dry-run renders header"    "bash '$S' out st-slug --rig '$T/rig' --repo '$T/proj' --task 'fix the loop' --dry-run | grep -q 'Handoff bundle: fix the loop'"
   ck "bundle separates the installed kit from the private ledger" "bash '$S' out st-slug --rig '$T/rig' --repo '$T/proj' --task 'fix the loop' --dry-run >'$T/bundle.md' &&
     grep -Fq 'bash \"\$rig/scripts/handoff.sh\" claim $NAME --rig \"\$ledger\" --push' '$T/bundle.md' &&

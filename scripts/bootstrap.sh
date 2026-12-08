@@ -6,21 +6,24 @@
 #   bootstrap.sh          base install: CLIs and secrets home
 #   bootstrap.sh --wire   base install + Git defaults and spine wiring: point ~/.zcode/AGENTS.md and
 #                         ~/.claude/CLAUDE.md at the constitution (backs up existing
-#                         files to <name>.pre-rig first — nothing is destroyed)
+#                         files to a new <name>.pre-rig.* backup before changing them)
 #   bootstrap.sh --help
 #
 # Idempotent: safe to re-run on every plane, every sync.
 set -uo pipefail
 
 say() { printf '\033[1;34m[turbo-rig]\033[0m %s\n' "$*"; }
-RIG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RIG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 # Main checkout resolution: global spine pointers must
 # point at the main checkout, never a linked worktree — worktrees are throwaway and
 # would dangle the pointers when cleaned (gate r1 finding, 2026-10-18). Same discovery
 # wt.sh uses: the FIRST entry of `git worktree list` is the main checkout.
-MAIN_RIG="$(git -C "$RIG" worktree list --porcelain 2>/dev/null | awk 'NR==1{sub(/^worktree /,""); print}')"
-[[ -d "$MAIN_RIG" ]] || MAIN_RIG="$RIG"
+MAIN_RIG="$RIG"
+if [[ "$(git -C "$RIG" rev-parse --show-toplevel 2>/dev/null)" == "$RIG" ]]; then
+  main_checkout=$(git -C "$RIG" worktree list --porcelain 2>/dev/null | awk 'NR==1{sub(/^worktree /,""); print}')
+  [[ ! -d "$main_checkout" ]] || MAIN_RIG="$main_checkout"
+fi
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then sed -n '2,12p' "$0"; exit 0; fi
 WIRE=0; [[ "${1:-}" == "--wire" ]] && WIRE=1
@@ -34,14 +37,14 @@ command -v codex  >/dev/null 2>&1 || { say "installing codex cli (dormant until 
 command -v gh     >/dev/null 2>&1 || say "NOTE: gh missing — install it for queue/PR lanes"
 
 
-# 3. Secrets: OS keychain (encrypted) — never files. scripts/secret.sh
+# Secrets: OS keychain (encrypted) — never files. scripts/secret.sh
 #    auto-detects: macOS Keychain (built-in) -> libsecret (Linux desktop)
 #    -> age (headless servers) -> warned plaintext only if none exist.
 #    Codespaces/CI: GitHub environment secrets (env vars), nothing stored.
 mkdir -p "$HOME/.config/rig"
 say "secrets backend: $(bash "$(dirname "${BASH_SOURCE[0]}")/secret.sh" backend) — set/get via scripts/secret.sh"
 
-# 4. Optional global ignore file. Existing Git hooks stay in place.
+# Optional global ignore file. Existing Git hooks stay in place.
 if [[ $WIRE -eq 1 ]]; then
   exclude_file="$(git config --global --get core.excludesfile || true)"
   if [[ -z "$exclude_file" ]]; then
@@ -52,7 +55,41 @@ if [[ $WIRE -eq 1 ]]; then
   fi
 fi
 
-# 5. Optional spine wiring (constitution pointers into each harness)
+# Save each distinct previous config. Identical generated files need no rewrite.
+wire_file() {
+  local target=$1 pending backup
+  if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]]; then
+    say "keeping $target: symlink or non-regular file"
+    return 0
+  fi
+  pending=$(mktemp "$target.wire.XXXXXX") || return 1
+  if ! cat > "$pending"; then
+    rm -f "$pending"
+    return 1
+  fi
+  if [[ -f "$target" ]]; then
+    if cmp -s "$target" "$pending"; then
+      rm -f "$pending"
+      return 0
+    fi
+    if ! backup=$(mktemp "$target.pre-rig.XXXXXX"); then
+      rm -f "$pending"
+      return 1
+    fi
+    if ! cp -p "$target" "$backup"; then
+      rm -f "$backup" "$pending"
+      return 1
+    fi
+    say "backed up $target to $backup"
+  fi
+  if ! mv -f "$pending" "$target"; then
+    rm -f "$pending"
+    return 1
+  fi
+  say "wired: $target → constitution"
+}
+
+# Optional spine wiring (constitution pointers into each harness)
 if [[ $WIRE -eq 1 ]]; then
   ZAG="$HOME/.zcode/AGENTS.md"; CCL="$HOME/.claude/CLAUDE.md"; XAG="$HOME/.codex/AGENTS.md"
   POINTER="# Rig spine (this machine)
@@ -71,19 +108,17 @@ Non-negotiables:
 Runbooks: $MAIN_RIG/runbooks/."
   [[ "$MAIN_RIG" == "$RIG" ]] || say "linked worktree detected — wiring globals from the main checkout: $MAIN_RIG"
   if [[ -d "$HOME/.zcode" ]]; then
-    [[ -f "$ZAG" && ! -f "$ZAG.pre-rig" ]] && cp "$ZAG" "$ZAG.pre-rig" && say "backed up: $ZAG → $ZAG.pre-rig"
-    printf '%s\n' "$POINTER" > "$ZAG" && say "wired: $ZAG → constitution"
+    printf '%s\n' "$POINTER" | wire_file "$ZAG" || exit 1
   fi
   if [[ -d "$HOME/.claude" ]]; then
-    [[ -f "$CCL" && ! -f "$CCL.pre-rig" ]] && cp "$CCL" "$CCL.pre-rig" && say "backed up: $CCL → $CCL.pre-rig"
     { echo "@$MAIN_RIG/AGENTS.md"; echo; cat <<'EOF'
 ## Claude-specific overrides
 
 - You are the rig's **frontier builder and standing adversarial reviewer**. Build hard things; when reviewing, be the checker — the builder is a different agent.
-- Review mode (incl. headless `-p` gate calls): diff-only, read-only, no tools; findings cited as file:line; final line must be exactly `VERDICT: APPROVED` or `VERDICT: REVISE — <reason>`.
+- Review mode (incl. headless -p gate calls): diff-only, read-only, no tools; findings cited as file:line; final line must be exactly VERDICT: APPROVED or VERDICT: REVISE — <reason>.
 - Full-permission modes only inside remote sandboxes (VPS DevPod / Codespaces) — never on the local control plane.
 EOF
-    } > "$CCL" && say "wired: $CCL → constitution (@import + overrides)"
+    } | wire_file "$CCL" || exit 1
   fi
   # Codex: global instructions + safest sandbox default (never clobber)
   mkdir -p "$HOME/.codex"
@@ -110,7 +145,7 @@ EOF
   [[ -e "$RIG/CLAUDE.md" ]] || { ln -s AGENTS.md "$RIG/CLAUDE.md" && say "turbo-rig repo: CLAUDE.md → AGENTS.md"; }
 fi
 
-# 6. Roster: fill the constitution's roster table (interactive when unset + tty)
+# Roster: fill the constitution's roster table (interactive when unset + tty)
 if ! bash "$(dirname "${BASH_SOURCE[0]}")/roster.sh" ensure; then
   say "roster left unset (refused or aborted) — fix the family pair and run: scripts/roster.sh set …"
 fi
