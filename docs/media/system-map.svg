@@ -71,26 +71,27 @@
   <text x="831" y="549" class="name">Open or update PR</text>
   <text x="831" y="576" class="detail">Pin the approved head</text>
   <text x="831" y="597" class="detail">Record the verdict and checks</text>
-  <path d="M656 646V657H172V674" class="optional" marker-end="url(#rig-map-arrow)"/>
-  <path d="M708 646V674" class="edge" marker-end="url(#rig-map-arrow)"/>
-  <path d="M940 646V674" class="edge" marker-end="url(#rig-map-arrow)"/>
-  <path d="M48 721H44Q36 721 36 713V516Q36 508 44 508H420Q428 508 428 516V522" class="optional" marker-end="url(#rig-map-arrow)"/>
-  <rect x="48" y="674" width="248" height="101" rx="8" class="caution"/>
-  <text x="63" y="701" class="name">Revise and rerun</text>
-  <text x="63" y="728" class="detail">Failed, missing or unclear</text>
-  <text x="63" y="749" class="detail">verdict blocks the gate</text>
-  <rect x="304" y="674" width="248" height="101" rx="8" class="card"/>
-  <text x="319" y="701" class="name">Reviewer selection</text>
-  <text x="319" y="728" class="detail">Different model family</text>
-  <text x="319" y="749" class="detail">Claude, Codex or custom lane</text>
-  <rect x="560" y="674" width="248" height="101" rx="8" class="card"/>
-  <text x="575" y="701" class="name">Deterministic lane</text>
-  <text x="575" y="728" class="detail">Explicitly opted in</text>
-  <text x="575" y="749" class="detail">Trusted checks and guard paths</text>
-  <rect x="816" y="674" width="248" height="101" rx="8" class="card"/>
-  <text x="831" y="701" class="name">Human merge</text>
-  <text x="831" y="728" class="detail">Inspect PR and current receipt</text>
-  <text x="831" y="749" class="detail">Humans decide when to merge</text>
+  <path d="M580 646V657H172V688" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <path d="M620 646V671H428V688" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M708 646V688" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <path d="M940 646V688" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M48 735H44Q36 735 36 727V516Q36 508 44 508H420Q428 508 428 516V522" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <rect x="48" y="688" width="248" height="101" rx="8" class="caution"/>
+  <text x="63" y="715" class="name">Revise and rerun</text>
+  <text x="63" y="742" class="detail">Failed, missing or unclear</text>
+  <text x="63" y="763" class="detail">verdict blocks the gate</text>
+  <rect x="304" y="688" width="248" height="101" rx="8" class="card"/>
+  <text x="319" y="715" class="name">Reviewer selection</text>
+  <text x="319" y="742" class="detail">Different model family</text>
+  <text x="319" y="763" class="detail">Claude, Codex or custom lane</text>
+  <rect x="560" y="688" width="248" height="101" rx="8" class="card"/>
+  <text x="575" y="715" class="name">Deterministic lane</text>
+  <text x="575" y="742" class="detail">Explicitly opted in</text>
+  <text x="575" y="763" class="detail">Trusted checks and guard paths</text>
+  <rect x="816" y="688" width="248" height="101" rx="8" class="card"/>
+  <text x="831" y="715" class="name">Human merge</text>
+  <text x="831" y="742" class="detail">Inspect PR and current receipt</text>
+  <text x="831" y="763" class="detail">Humans decide when to merge</text>
   <rect x="24" y="816" width="1072" height="327" rx="18" class="panel"/>
   <text x="48" y="861" class="section">Move work between environments</text>
   <text x="48" y="888" class="small">A cockpit can be a laptop or Codespace. Keep project commits and handoffs in repositories you control.</text>

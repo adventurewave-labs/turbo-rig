@@ -19,8 +19,9 @@ credentials, execution environment, and operational state.
    Deterministic checks run first and can block the change. The standard lane
    uses an authenticated reviewer from a different model family. Supported native
    lanes are Claude Code and Codex, with a custom reviewer option. A project that
-   opts into the deterministic-only lane can pass on declared checks when the
-   guarded files are unchanged and the checks actually ran. Failed checks,
+   opts into the deterministic-only lane must declare guard paths. The lane can
+   approve only when the guarded files are unchanged and all declared checks
+   ran and passed, with at least one passing check. Failed checks,
    missing verdicts, and ambiguous verdicts fail closed. Fix the findings and
    rerun the gate on the changed head.
 4. **Open a PR.** Push the approved branch. The PR gate can record the verdict
