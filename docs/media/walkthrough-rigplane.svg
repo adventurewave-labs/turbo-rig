@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Start in the cockpit. Run on Rigplane.</title>
+  <desc id="desc">The cockpit connects to a persistent Linux Rigplane VPS with DevPod or SSH. The OpenClaw Gateway on Rigplane starts scheduled scripts or agent jobs. Configured Slack channels get run summaries or failure alerts. The cockpit and worker share a project Git remote for commits and a separate private ledger for handoffs. These OpenClaw and Slack integrations are configured by the operator.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#111d2d"/>
+      <stop offset="1" stop-color="#192e40"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22 0H0V22" fill="none" stroke="#a4bfd5" stroke-opacity=".12"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="675" rx="26"/></clipPath>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#7994aa"/>
+    </marker>
+  </defs>
+  <style>
+    .brand {font:760 15px system-ui,sans-serif;letter-spacing:1.8px}
+    .eyebrow {font:650 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.3px}
+    .title {font:740 53px system-ui,sans-serif;letter-spacing:-2.5px}
+    .sub {font:23px system-ui,sans-serif}
+    .card-title {font:720 26px system-ui,sans-serif;letter-spacing:-.5px}
+    .card-copy {font:18.5px system-ui,sans-serif}
+    .edge-label {font:650 14px system-ui,sans-serif;paint-order:stroke;stroke:#152536;stroke-width:6px;stroke-linejoin:round}
+    .footer {font:590 18px system-ui,sans-serif}
+    .edge {fill:none;stroke:#7994aa;stroke-width:1.55;stroke-linejoin:round}
+    .signal {opacity:0;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.15 1.1;stroke-dashoffset:.15}
+    @media (prefers-reduced-motion:no-preference) {
+      .signal {animation:travel 1.35s var(--delay) ease-in-out 1 both}
+    }
+    @keyframes travel {
+      0% {stroke-dashoffset:.15;opacity:0}
+      12% {opacity:1}
+      88% {opacity:1}
+      100% {stroke-dashoffset:-1.05;opacity:0}
+    }
+  </style>
+  <rect x=".5" y=".5" width="1199" height="674" rx="25.5" fill="url(#ink)" stroke="#445b70"/>
+  <rect x="0" y="214" width="1200" height="387" fill="url(#grid)" clip-path="url(#frame)"/>
+  <path d="M44 60H1156M44 214H1156M44 600H1156" fill="none" stroke="#4b6074"/>
+  <path d="M47 37L54 24H62L55 37ZM58 37L65 24H73L66 37Z" fill="#f5bc69"/>
+  <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
+  <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">THE EXECUTION PLANE</text>
+  <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Start in the cockpit. Run on Rigplane.</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Move heavy work to a VPS and keep recurring jobs running when the cockpit closes.</text>
+  <path class="edge" d="M427 269H771" marker-end="url(#arrow)"/>
+  <path class="signal" d="M427 269H771" pathLength="1" stroke="#f5bc69" style="--delay:0.15s"/>
+  <path class="edge" d="M771 309H428" marker-end="url(#arrow)"/>
+  <path class="signal" d="M771 309H428" pathLength="1" stroke="#8cddc4" style="--delay:1.70s"/>
+  <path class="edge" d="M958 339V349Q958 356 951 356H218Q211 356 211 363V374" marker-end="url(#arrow)"/>
+  <path class="signal" d="M958 339V349Q958 356 951 356H218Q211 356 211 363V374" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
+  <path class="edge" d="M376 428H428" marker-end="url(#arrow)"/>
+  <path class="signal" d="M376 428H428" pathLength="1" stroke="#8cddc4" style="--delay:0.68s"/>
+  <path class="edge" d="M764 428H816" marker-end="url(#arrow)"/>
+  <path class="signal" d="M764 428H816" pathLength="1" stroke="#f5bc69" style="--delay:1.08s"/>
+  <text x="600" y="254" class="edge-label" fill="#f5bc69" text-anchor="middle">DevPod / SSH to VPS</text>
+  <text x="599" y="330" class="edge-label" fill="#bfcedb" text-anchor="middle">Checks and selected results</text>
+  <g class="card"><rect x="46" y="231" width="381" height="108" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="65" y="258" class="eyebrow" fill="#f5bc69" text-anchor="start">PLAN AND STEER</text>
+  <text x="65" y="291" class="card-title" fill="#fff6e5" text-anchor="start">Cockpit</text>
+  <text x="65" y="322" class="card-copy" fill="#bfcedb" text-anchor="start">Laptop or Codespace</text>
+  </g>
+  <g class="card"><rect x="771" y="231" width="383" height="108" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="790" y="258" class="eyebrow" fill="#8cddc4" text-anchor="start">PERSISTENT LINUX WORKER</text>
+  <text x="790" y="291" class="card-title" fill="#fff6e5" text-anchor="start">Rigplane (VPS)</text>
+  <text x="790" y="322" class="card-copy" fill="#bfcedb" text-anchor="start">Build, test and run background jobs</text>
+  </g>
+  <g class="card"><rect x="46" y="374" width="330" height="112" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="65" y="401" class="eyebrow" fill="#8cddc4" text-anchor="start">GATEWAY ON THE VPS</text>
+  <text x="65" y="434" class="card-title" fill="#fff6e5" text-anchor="start">OpenClaw scheduler</text>
+  <text x="65" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Starts jobs on a schedule</text>
+  </g>
+  <g class="card"><rect x="428" y="374" width="336" height="112" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="447" y="401" class="eyebrow" fill="#8cddc4" text-anchor="start">SCRIPTS OR AGENT JOBS</text>
+  <text x="447" y="434" class="card-title" fill="#fff6e5" text-anchor="start">Automations</text>
+  <text x="447" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Health checks, backups, reports</text>
+  </g>
+  <g class="card"><rect x="816" y="374" width="338" height="112" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="835" y="401" class="eyebrow" fill="#f5bc69" text-anchor="start">CONFIGURED DESTINATION</text>
+  <text x="835" y="434" class="card-title" fill="#fff6e5" text-anchor="start">Slack</text>
+  <text x="835" y="465" class="card-copy" fill="#bfcedb" text-anchor="start">Run summaries and failure alerts</text>
+  </g>
+  <g class="card"><rect x="46" y="504" width="540" height="83" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="65" y="531" class="eyebrow" fill="#bfcedb" text-anchor="start">SHARED PROJECT GIT</text>
+  <text x="65" y="564" class="card-title" fill="#fff6e5" text-anchor="start">Branch → PR → human merge</text>
+  </g>
+  <g class="card"><rect x="614" y="504" width="540" height="83" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="633" y="531" class="eyebrow" fill="#bfcedb" text-anchor="start">SEPARATE PRIVATE HANDOFF LEDGER</text>
+  <text x="633" y="564" class="card-title" fill="#fff6e5" text-anchor="start">Ship → claim → heartbeat → done</text>
+  </g>
+  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">Configure OpenClaw and Slack on your VPS. For temporary workers, use Codespaces, Cloud Shell or InstaBox.</text>
+</svg>

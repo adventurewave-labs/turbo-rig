@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Carry context forward. Keep recovery copies.</title>
+  <desc id="desc">Cockpit and Rigplane capture dated notes in separate inbox files and sync their memory changes to private Git. One scheduled writer consolidates them into the index, decisions and gotchas. The next session reads that index, looks up the relevant notes and searches again. A reference backup setup writes a protected local archive and mirrors a separate scoped snapshot to private offsite storage. Verify integrity and revision, then exercise an isolated restore.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#111d2d"/>
+      <stop offset="1" stop-color="#192e40"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22 0H0V22" fill="none" stroke="#a4bfd5" stroke-opacity=".12"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="675" rx="26"/></clipPath>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#7994aa"/>
+    </marker>
+  </defs>
+  <style>
+    .brand {font:760 15px system-ui,sans-serif;letter-spacing:1.8px}
+    .eyebrow {font:650 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.3px}
+    .title {font:740 53px system-ui,sans-serif;letter-spacing:-2.5px}
+    .sub {font:23px system-ui,sans-serif}
+    .card-title {font:720 26px system-ui,sans-serif;letter-spacing:-.5px}
+    .card-copy {font:18.5px system-ui,sans-serif}
+    .edge-label {font:650 14px system-ui,sans-serif;paint-order:stroke;stroke:#152536;stroke-width:6px;stroke-linejoin:round}
+    .footer {font:590 18px system-ui,sans-serif}
+    .edge {fill:none;stroke:#7994aa;stroke-width:1.55;stroke-linejoin:round}
+    .signal {opacity:0;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.15 1.1;stroke-dashoffset:.15}
+    @media (prefers-reduced-motion:no-preference) {
+      .signal {animation:travel 1.35s var(--delay) ease-in-out 1 both}
+    }
+    @keyframes travel {
+      0% {stroke-dashoffset:.15;opacity:0}
+      12% {opacity:1}
+      88% {opacity:1}
+      100% {stroke-dashoffset:-1.05;opacity:0}
+    }
+  </style>
+  <rect x=".5" y=".5" width="1199" height="674" rx="25.5" fill="url(#ink)" stroke="#445b70"/>
+  <rect x="0" y="214" width="1200" height="387" fill="url(#grid)" clip-path="url(#frame)"/>
+  <path d="M44 60H1156M44 214H1156M44 600H1156" fill="none" stroke="#4b6074"/>
+  <path d="M47 37L54 24H62L55 37ZM58 37L65 24H73L66 37Z" fill="#f5bc69"/>
+  <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
+  <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">MEMORY AND RECOVERY</text>
+  <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Carry context forward. Keep recovery copies.</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Store project knowledge in Git and back up the state you need to resume.</text>
+  <path class="edge" d="M302 300H330" marker-end="url(#arrow)"/>
+  <path class="signal" d="M302 300H330" pathLength="1" stroke="#8cddc4" style="--delay:0.15s"/>
+  <path class="edge" d="M586 300H614" marker-end="url(#arrow)"/>
+  <path class="signal" d="M586 300H614" pathLength="1" stroke="#8cddc4" style="--delay:0.52s"/>
+  <path class="edge" d="M870 300H898" marker-end="url(#arrow)"/>
+  <path class="signal" d="M870 300H898" pathLength="1" stroke="#8cddc4" style="--delay:0.89s"/>
+  <path class="edge" d="M384 475H428" marker-end="url(#arrow)"/>
+  <path class="signal" d="M384 475H428" pathLength="1" stroke="#f5bc69" style="--delay:0.65s"/>
+  <path class="edge" d="M767 475H811" marker-end="url(#arrow)"/>
+  <path class="signal" d="M767 475H811" pathLength="1" stroke="#f5bc69" style="--delay:1.11s"/>
+  <path class="edge" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" marker-end="url(#arrow)"/>
+  <path class="signal" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" pathLength="1" stroke="#8cddc4" style="--delay:1.30s"/>
+  <text x="599" y="390" class="edge-label" fill="#8cddc4" text-anchor="middle">Apply the context and capture what you learn next</text>
+  <g class="card"><rect x="46" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="65" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">COCKPIT + RIGPLANE</text>
+  <text x="65" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Capture</text>
+  <text x="65" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Dated inbox per plane</text>
+  <text x="65" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Lessons and evidence links</text>
+  </g>
+  <g class="card"><rect x="330" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="349" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">PRIVATE GIT</text>
+  <text x="349" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Sync</text>
+  <text x="349" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Pull latest memory</text>
+  <text x="349" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Publish inbox changes</text>
+  </g>
+  <g class="card"><rect x="614" y="232" width="256" height="130" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="633" y="259" class="eyebrow" fill="#8cddc4" text-anchor="start">ONE SCHEDULED WRITER</text>
+  <text x="633" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Consolidate</text>
+  <text x="633" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Project index, decisions</text>
+  <text x="633" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">and gotchas</text>
+  </g>
+  <g class="card"><rect x="898" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="917" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">NEXT SESSION</text>
+  <text x="917" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Recall</text>
+  <text x="917" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Read index, open notes,</text>
+  <text x="917" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">then search with context</text>
+  </g>
+  <g class="card"><rect x="46" y="414" width="338" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="65" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">OPERATOR SETUP</text>
+  <text x="65" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Capture backups</text>
+  <text x="65" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Local full-state archive</text>
+  <text x="65" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">Separate secrets-excluded snapshot</text>
+  </g>
+  <g class="card"><rect x="428" y="414" width="339" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="447" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">OFFSITE COPY</text>
+  <text x="447" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Private mirror</text>
+  <text x="447" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Publish the scoped snapshot</text>
+  <text x="447" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">with its source revision</text>
+  </g>
+  <g class="card"><rect x="811" y="414" width="343" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="830" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">RECOVERY CHECKS</text>
+  <text x="830" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Verify and restore</text>
+  <text x="830" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Check integrity and revision</text>
+  <text x="830" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">Drill a restore in isolation</text>
+  </g>
+  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">The public kit starts with empty state. You configure memory sync, backup schedules and storage.</text>
+</svg>
