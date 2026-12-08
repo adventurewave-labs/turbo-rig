@@ -40,7 +40,7 @@ jobs:
           sudo useradd -m rigfeat || true
           sudo --preserve-env=GITHUB_TOKEN env _REMOTE_USER=rigfeat _REMOTE_USER_HOME=/home/rigfeat \
             bash src/turbo-rig/install.sh
-          sudo su -s /bin/bash rigfeat -c 'HOME=/home/rigfeat bash src/turbo-rig/test.sh'
+          sudo su -s /bin/bash rigfeat -c 'cd "$HOME" && bash /usr/local/share/turbo-rig/src/turbo-rig/test.sh'
           expected="$(mktemp -d)"
           git archive "$GITHUB_SHA" | tar -xf - -C "$expected"
           diff -qr --no-dereference "$expected" /usr/local/share/turbo-rig
