@@ -1,80 +1,178 @@
 # Turbo Rig in GitHub Codespaces
 
-In the kit repository, choose **Code → Codespaces → Create codespace**.
-Wait for the post-create step to finish. It installs the agent CLIs, wires the
-constitution for the Codespace user, and runs the offline gate self-test. The
-terminal readiness message reads `SELFTEST PASS`.
+## Set up the builder and reviewer
 
-Run `claude auth login` or `codex login` for the harnesses you use. Follow
-[the reviewer and first-PR steps](QUICKSTART.md#2-configure-your-reviewer), using
-the path from the Codespace workspace as `rig`.
+[Open Turbo Rig in Codespaces](https://codespaces.new/adventurewave-labs/turbo-rig)
+and wait for `SELFTEST PASS` in the setup log. Startup installs the agent CLIs
+and configures the Rig instructions. The offline self-test verifies the gate
+with fixtures. Live review needs a signed-in reviewer.
 
-The Codespace's GitHub token is scoped to its source repository. To push to a
-different repository, configure GitHub credentials with access to that
-repository. Keep any tokens in Codespaces secrets or the GitHub CLI credential
-store.
-
-Codespaces are disposable. Push work on your feature branch before deleting the
-Codespace. The local gate log is ephemeral. A PR receipt remains in GitHub.
-
-
-## Use two Codespaces
-
-Open two workspaces with the kit installed. Use the cockpit to prepare work and
-the rigplane to continue it. Clone the same private ledger repository in both
-workspaces. The ledger needs a writable `main` branch. Each space also needs
-access to the project repository.
-
-On the cockpit, create a worktree in your project and push the committed work.
+For this walkthrough, sign in to **both** tools in the Codespace terminal.
+Codex builds the change and Claude Code independently reviews it.
 
 ```bash
-rig=/workspaces/turbo-rig
-ledger="$HOME/rig-handoff-ledger"
-cd /path/to/project
-worktree="$(bash "$rig/scripts/wt.sh" first-handoff main)"
-cd "$worktree"
-# Commit your changes here before pushing the branch.
-git push -u origin first-handoff
-bundle="$(bash "$rig/scripts/handoff.sh" out first-handoff --rig "$ledger" \
-  --task "Review the changes on first-handoff")"
-printf '%s\n' "$bundle"
+codex login
+claude auth login
+codex login status
+claude auth status
 ```
 
-Take that bundle name to the rigplane. Set `rig` and `ledger` to their local
-paths and replace the example bundle name below. Claim the handoff and switch
-to the pushed branch. This example uses Codex as the builder and Claude Code as
-the reviewer. Use the family that actually built the change and an independent
-reviewer.
+If either tool is already signed in, its status command is enough. If the
+Codex browser callback fails, enable device-code login in ChatGPT and use
+`codex login --device-auth`. [Codex sign-in guide](https://learn.chatgpt.com/docs/auth#login-on-headless-devices)
+
+In the kit checkout, set `rig` before changing directories. Run the self-test
+again if you missed the setup output.
 
 ```bash
-bundle='YYYY-MM-DD-first-handoff.md'
-bash "$rig/scripts/handoff.sh" claim "$bundle" --rig "$ledger" --plane rigplane --push
+rig="$(git rev-parse --show-toplevel)"
+bash "$rig/scripts/review.sh" --selftest
+```
+
+If Codex reports that the gate is missing, verify the path with the self-test
+above and start a new Codex session in the project worktree. Run the gate
+explicitly from your terminal when the change is ready for review.
+
+## Gate a change before opening a PR
+
+In a project checkout you can push to, create a worktree from an up-to-date
+`main` and launch Codex. Use a different worktree name for each task.
+
+```bash
 cd /path/to/project
-git fetch origin
-git switch --track origin/first-handoff
+git switch main
+git pull --ff-only
+worktree="$(bash "$rig/scripts/wt.sh" rig-first-review main)"
+cd "$worktree"
+codex --sandbox workspace-write
+```
+
+Ask Codex to make a small change, then inspect and commit it. From the worktree
+in your regular terminal, run the gate against the committed diff.
+
+```bash
 bash "$rig/scripts/review.sh" --base main --builder-family openai --reviewer claude
 ```
 
-Fix any findings, commit the fixes, and repeat the branch gate until the latest
-commit is approved. Then push that approved commit and open the PR. Run the PR
-gate to attach a receipt to its current head.
+Proceed only on `VERDICT: APPROVED`. Fix any findings, commit the fix and rerun
+the gate. An empty diff means there is no committed change to review.
+
+### Open the PR and post the verdict
+
+The default Codespaces GitHub token covers the repository that created the
+Codespace. If your project is in another repo, configure GitHub credentials
+that can push its branch, create a PR and post to it. Keep credentials in
+Codespaces secrets or the GitHub CLI credential store. [GitHub repository access guide](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-repository-access-for-your-codespaces)
 
 ```bash
-git push
+gh auth status
+git push -u origin HEAD
 gh pr create --base main --fill
-pr=$(gh pr view --json number --jq .number)
+pr="$(gh pr view --json number --jq .number)"
 bash "$rig/scripts/review.sh" --pr "$pr" --builder-family openai --reviewer claude
 ```
 
-If the PR gate finds issues, fix them, push the new head, and rerun the PR gate.
-After approval, close the ledger entry. A human reviews the PR and decides when
-to merge.
+Check that the PR comment shows approval and that its `gated-head` matches the
+current PR commit. Run the gate again after pushing a new commit. A human
+reviews and merges the PR. The PR comment remains available after the Codespace
+is deleted.
+
+## Use two Codespaces
+
+### Launch the second Codespace
+
+Keep the first Codespace as the cockpit. Go back to the kit repository and
+choose **Code → Codespaces → Create codespace** to start a second Codespace as
+the rigplane. Wait for `SELFTEST PASS` there, then repeat the sign-in steps in
+the new terminal. This example uses Codex for any remaining edits and Claude
+Code for review on the rigplane.
+
+Use a project repository with a `main` branch and a separate **private** GitHub
+repository initialized with a writable `main` branch for handoffs. Set up
+credentials in each Codespace with write access to both repositories. The
+rigplane also needs permission to create and comment on PRs in the project.
+
+In the kit terminal of each Codespace, substitute your repository URLs and run
+these commands. Skip a clone if the checkout already exists at that path.
 
 ```bash
-bash "$rig/scripts/handoff.sh" done "$bundle" --rig "$ledger" --plane rigplane \
-  --note "PR #$pr approved by the gate and ready for human review" --push
+rig="$(git rev-parse --show-toplevel)"
+project=/workspaces/rig-project
+ledger=/workspaces/rig-handoff-ledger
+git clone https://github.com/YOUR-ORG/YOUR-PROJECT.git "$project"
+git clone https://github.com/YOUR-ORG/YOUR-PRIVATE-LEDGER.git "$ledger"
 ```
 
-The [recorded demo](media/codespaces-demo.gif) uses the deterministic lane in
-two disposable Codespaces. In a project using model review, sign in to an
-independent reviewer on the rigplane and follow the gate command above.
+### Ship from the cockpit
+
+```bash
+cd "$project"
+git switch main
+git pull --ff-only
+worktree="$(bash "$rig/scripts/wt.sh" first-handoff main)"
+cd "$worktree"
+```
+
+Commit your work in the worktree. Push the branch and describe what the
+rigplane should do next.
+
+```bash
+git push -u origin first-handoff
+bash "$rig/scripts/handoff.sh" out first-handoff --rig "$ledger" \
+  --task "Finish the documentation change on first-handoff" \
+  --resume "Check the branch, finish the edit if needed, and run the gate"
+```
+
+Copy the printed bundle filename. After the rigplane claims the handoff, leave
+the branch with the rigplane to avoid simultaneous edits.
+
+### Claim and resume on the rigplane
+
+In the second Codespace, use the variables from its setup step and replace the
+example bundle name with the filename from the cockpit.
+
+```bash
+bundle='YYYY-MM-DD-first-handoff.md'
+plane="${CODESPACE_NAME:-$(hostname -s)}"
+bash "$rig/scripts/handoff.sh" list --rig "$ledger"
+cd "$project"
+git switch main
+git pull --ff-only
+git switch --track origin/first-handoff
+```
+
+Once the feature branch is checked out, claim the handoff and read its notes.
+
+```bash
+bash "$rig/scripts/handoff.sh" claim "$bundle" --rig "$ledger" --plane "$plane" --push
+git -C "$ledger" fetch origin
+git -C "$ledger" show "origin/main:handoffs/active/$bundle"
+```
+
+For longer work, record progress at least every 30 minutes while the handoff
+is active.
+
+```bash
+bash "$rig/scripts/handoff.sh" heartbeat "$bundle" --rig "$ledger" \
+  --plane "$plane" --note "Continuing the documentation change" --push
+```
+
+Finish and commit any remaining edits. Run the branch gate from the project
+checkout before opening a PR, specifying the family that built the change
+and an independent reviewer.
+
+```bash
+bash "$rig/scripts/review.sh" --base main --builder-family openai --reviewer claude
+```
+
+After approval, follow [the PR steps above](#open-the-pr-and-post-the-verdict)
+from the rigplane. Once the PR has approval on its current commit, close the
+handoff from the rigplane.
+
+```bash
+bash "$rig/scripts/handoff.sh" done "$bundle" --rig "$ledger" \
+  --plane "$plane" --note "PR #$pr approved by the gate and ready for human review" --push
+```
+
+See the [handoff runbook](../runbooks/handoff.md) for recovery steps. The
+[recorded demo](media/codespaces-demo.gif) uses the deterministic lane.
