@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
   <title id="title">Carry context forward. Keep recovery copies.</title>
-  <desc id="desc">Cockpit and Rigplane capture dated notes in separate inbox files and sync their memory changes to private Git. One scheduled writer consolidates them into the index, decisions and gotchas. The next session reads that index, looks up the relevant notes and searches again. A reference backup setup writes a protected local archive and mirrors a separate scoped snapshot to private offsite storage. Verify integrity and revision, then exercise an isolated restore.</desc>
+  <desc id="desc">Each plane captures dated Markdown notes and syncs them through private Git. One writer consolidates them, and later sessions read, open, and re-query the project index. The review gate log feeds Turbo Brain’s vault and search through MCP. A separate RuVector TypeSafe classifier ranks review findings for human triage. The Mac cockpit uses encrypted Time Machine destinations. On Rigplane, a scheduled local archive captures runtime state and databases. A separate Git snapshot excludes secrets before it goes to a private offsite mirror. Audit age, archive integrity, checksum, and source revision. Test restoration in an isolated environment.</desc>
   <defs>
     <linearGradient id="ink" x2="1" y2="1">
       <stop stop-color="#111d2d"/>
@@ -42,61 +42,75 @@
   <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
   <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">MEMORY AND RECOVERY</text>
   <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Carry context forward. Keep recovery copies.</text>
-  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Store project knowledge in Git and back up the state you need to resume.</text>
-  <path class="edge" d="M302 300H330" marker-end="url(#arrow)"/>
-  <path class="signal" d="M302 300H330" pathLength="1" stroke="#8cddc4" style="--delay:0.15s"/>
-  <path class="edge" d="M586 300H614" marker-end="url(#arrow)"/>
-  <path class="signal" d="M586 300H614" pathLength="1" stroke="#8cddc4" style="--delay:0.52s"/>
-  <path class="edge" d="M870 300H898" marker-end="url(#arrow)"/>
-  <path class="signal" d="M870 300H898" pathLength="1" stroke="#8cddc4" style="--delay:0.89s"/>
-  <path class="edge" d="M384 475H428" marker-end="url(#arrow)"/>
-  <path class="signal" d="M384 475H428" pathLength="1" stroke="#f5bc69" style="--delay:0.65s"/>
-  <path class="edge" d="M767 475H811" marker-end="url(#arrow)"/>
-  <path class="signal" d="M767 475H811" pathLength="1" stroke="#f5bc69" style="--delay:1.11s"/>
-  <path class="edge" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" marker-end="url(#arrow)"/>
-  <path class="signal" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" pathLength="1" stroke="#8cddc4" style="--delay:1.30s"/>
-  <text x="599" y="390" class="edge-label" fill="#8cddc4" text-anchor="middle">Apply the context and capture what you learn next</text>
-  <g class="card"><rect x="46" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="65" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">COCKPIT + RIGPLANE</text>
-  <text x="65" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Capture</text>
-  <text x="65" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Dated inbox per plane</text>
-  <text x="65" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Lessons and evidence links</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Git keeps project notes. Turbo Brain retrieves context. An offsite copy protects recovery.</text>
+  <path class="edge" d="M302 285H330" marker-end="url(#arrow)"/>
+  <path class="signal" d="M302 285H330" pathLength="1" stroke="#8cddc4" style="--delay:0.12s"/>
+  <path class="edge" d="M586 285H614" marker-end="url(#arrow)"/>
+  <path class="signal" d="M586 285H614" pathLength="1" stroke="#8cddc4" style="--delay:0.49s"/>
+  <path class="edge" d="M870 285H898" marker-end="url(#arrow)"/>
+  <path class="signal" d="M870 285H898" pathLength="1" stroke="#8cddc4" style="--delay:0.86s"/>
+  <path class="edge" d="M431 413H385" marker-end="url(#arrow)"/>
+  <path class="signal" d="M431 413H385" pathLength="1" stroke="#8cddc4" style="--delay:0.65s"/>
+  <path class="edge" d="M768 413H814" marker-end="url(#arrow)"/>
+  <path class="signal" d="M768 413H814" pathLength="1" stroke="#f5bc69" style="--delay:1.05s"/>
+  <path class="edge" d="M458 486V480Q458 477 462 477H1022Q1026 477 1026 480V486" marker-end="url(#arrow)"/>
+  <path class="signal" d="M458 486V480Q458 477 462 477H1022Q1026 477 1026 480V486" pathLength="1" stroke="#f5bc69" style="--delay:0.65s"/>
+  <path class="edge" d="M870 543H898" marker-end="url(#arrow)"/>
+  <path class="signal" d="M870 543H898" pathLength="1" stroke="#f5bc69" style="--delay:1.05s"/>
+  <g class="card"><rect x="46" y="230" width="256" height="108" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="65" y="257" class="eyebrow" fill="#bfcedb" text-anchor="start">COCKPIT + RIGPLANE</text>
+  <text x="65" y="290" class="card-title" fill="#fff6e5" text-anchor="start">Capture</text>
+  <text x="65" y="321" class="card-copy" fill="#bfcedb" text-anchor="start">Dated Markdown notes</text>
   </g>
-  <g class="card"><rect x="330" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="349" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">PRIVATE GIT</text>
-  <text x="349" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Sync</text>
-  <text x="349" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Pull latest memory</text>
-  <text x="349" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Publish inbox changes</text>
+  <g class="card"><rect x="330" y="230" width="256" height="108" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="349" y="257" class="eyebrow" fill="#bfcedb" text-anchor="start">PRIVATE GIT</text>
+  <text x="349" y="290" class="card-title" fill="#fff6e5" text-anchor="start">Sync</text>
+  <text x="349" y="321" class="card-copy" fill="#bfcedb" text-anchor="start">Pull and publish inboxes</text>
   </g>
-  <g class="card"><rect x="614" y="232" width="256" height="130" rx="11" fill="#142b34" stroke="#527f7d"/>
-  <text x="633" y="259" class="eyebrow" fill="#8cddc4" text-anchor="start">ONE SCHEDULED WRITER</text>
-  <text x="633" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Consolidate</text>
-  <text x="633" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Project index, decisions</text>
-  <text x="633" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">and gotchas</text>
+  <g class="card"><rect x="614" y="230" width="256" height="108" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="633" y="257" class="eyebrow" fill="#8cddc4" text-anchor="start">ONE SCHEDULED WRITER</text>
+  <text x="633" y="290" class="card-title" fill="#fff6e5" text-anchor="start">Consolidate</text>
+  <text x="633" y="321" class="card-copy" fill="#bfcedb" text-anchor="start">Index, decisions, gotchas</text>
   </g>
-  <g class="card"><rect x="898" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="917" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">NEXT SESSION</text>
-  <text x="917" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Recall</text>
-  <text x="917" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Read index, open notes,</text>
-  <text x="917" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">then search with context</text>
+  <g class="card"><rect x="898" y="230" width="256" height="108" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="917" y="257" class="eyebrow" fill="#bfcedb" text-anchor="start">NEXT SESSION</text>
+  <text x="917" y="290" class="card-title" fill="#fff6e5" text-anchor="start">Recall</text>
+  <text x="917" y="321" class="card-copy" fill="#bfcedb" text-anchor="start">Read, open, then re-query</text>
   </g>
-  <g class="card"><rect x="46" y="414" width="338" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
-  <text x="65" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">OPERATOR SETUP</text>
-  <text x="65" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Capture backups</text>
-  <text x="65" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Local full-state archive</text>
-  <text x="65" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">Separate secrets-excluded snapshot</text>
+  <g class="card"><rect x="46" y="358" width="338" height="109" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="65" y="385" class="eyebrow" fill="#8cddc4" text-anchor="start">SEARCH AND RECALL</text>
+  <text x="65" y="418" class="card-title" fill="#fff6e5" text-anchor="start">Turbo Brain</text>
+  <text x="65" y="449" class="card-copy" fill="#bfcedb" text-anchor="start">Searchable vault and MCP reader</text>
   </g>
-  <g class="card"><rect x="428" y="414" width="339" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
-  <text x="447" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">OFFSITE COPY</text>
-  <text x="447" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Private mirror</text>
-  <text x="447" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Publish the scoped snapshot</text>
-  <text x="447" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">with its source revision</text>
+  <g class="card"><rect x="431" y="358" width="337" height="109" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="450" y="385" class="eyebrow" fill="#bfcedb" text-anchor="start">REVIEW EVIDENCE</text>
+  <text x="450" y="418" class="card-title" fill="#fff6e5" text-anchor="start">Gate findings</text>
+  <text x="450" y="449" class="card-copy" fill="#bfcedb" text-anchor="start">Durable log feeds both paths</text>
   </g>
-  <g class="card"><rect x="811" y="414" width="343" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
-  <text x="830" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">RECOVERY CHECKS</text>
-  <text x="830" y="474" class="card-title" fill="#fff6e5" text-anchor="start">Verify and restore</text>
-  <text x="830" y="505" class="card-copy" fill="#bfcedb" text-anchor="start">Check integrity and revision</text>
-  <text x="830" y="529" class="card-copy" fill="#bfcedb" text-anchor="start">Drill a restore in isolation</text>
+  <g class="card"><rect x="814" y="358" width="340" height="109" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="833" y="385" class="eyebrow" fill="#f5bc69" text-anchor="start">HUMAN TRIAGE</text>
+  <text x="833" y="418" class="card-title" fill="#fff6e5" text-anchor="start">RuVector TypeSafe</text>
+  <text x="833" y="449" class="card-copy" fill="#bfcedb" text-anchor="start">Classifies review findings</text>
   </g>
-  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">The public kit starts with empty state. You configure memory sync, backup schedules and storage.</text>
+  <g class="card"><rect x="46" y="486" width="256" height="104" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="65" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">MAC COCKPIT</text>
+  <text x="65" y="546" class="card-title" fill="#fff6e5" text-anchor="start">Time Machine</text>
+  <text x="65" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">Encrypted local backup</text>
+  </g>
+  <g class="card"><rect x="330" y="486" width="256" height="104" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="349" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">SCHEDULED ON RIGPLANE</text>
+  <text x="349" y="546" class="card-title" fill="#fff6e5" text-anchor="start">Local archive</text>
+  <text x="349" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">State and databases</text>
+  </g>
+  <g class="card"><rect x="614" y="486" width="256" height="104" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="633" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">EXCLUDE SECRETS</text>
+  <text x="633" y="546" class="card-title" fill="#fff6e5" text-anchor="start">Private offsite copy</text>
+  <text x="633" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">Archive, SHA-256, Git rev</text>
+  </g>
+  <g class="card"><rect x="898" y="486" width="256" height="104" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="917" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">AUDIT AND RECOVERY DRILL</text>
+  <text x="917" y="546" class="card-title" fill="#fff6e5" text-anchor="start">Verify and restore</text>
+  <text x="917" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">Freshness, hash, source rev</text>
+  </g>
+  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">Turbo Brain, the classifier, and backup jobs are reference deployment components you configure separately.</text>
 </svg>

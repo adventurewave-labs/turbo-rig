@@ -66,14 +66,20 @@ the run and can keep local output such as audit reports or backups. When
 delivery is configured, OpenClaw sends a summary or a failure alert through
 the connected Slack app to the designated channel. Check execution and
 delivery separately when troubleshooting a missing message. Teams and clients
-can also use shared Slack threads to clarify requirements, review progress and
-results, and agree on next steps. The PR and gate receipt stay in GitHub for
-code review and the human merge decision.
+can @mention an AI bot in an authorized Slack thread to request code changes,
+clarify requirements, or review progress. OpenClaw routes the mention to the
+configured agent. The PR and gate receipt stay in GitHub for code review
+and the human merge decision.
 
 Install and configure OpenClaw, the Slack app, destinations, job schedules,
-and permissions in your own environment. Keep credentials outside Git.
+and permissions in your own environment. Allowlist senders and channels that
+can request development work. Treat Slack messages as untrusted task input
+and scope each agent’s permissions to the project. Keep credentials outside
+Git.
 See the [OpenClaw automation guide](https://docs.openclaw.ai/automation/cron-jobs)
 and [delivery settings](https://docs.openclaw.ai/automation/cron-jobs/delivery).
+See [Slack threads and sessions](https://docs.openclaw.ai/channels/slack/threads-and-sessions)
+for mention and threading behavior.
 
 ## Memory and recovery
 
@@ -97,20 +103,26 @@ session can look up that fixture in the index and read the evidence before it
 plans its checks. Review what you share before recording customer or project
 data.
 
-**Recovery.** Git preserves published code, ledger, and memory revisions.
-A persistent worker can also hold runtime state and local work that needs a
-separate backup. A reference setup writes a protected local full-state archive
-and sends a separate scoped snapshot with secrets excluded to a private offsite
-mirror. Record the source revision alongside the offsite archive. Check the
-archive integrity and match the embedded revision to the expected capture.
-Run an isolated restore drill to confirm that the data needed to resume
-is usable. Restrict access to both copies and set their retention and review
-schedules for your environment.
+**Search and triage.** In the reference deployment, one consumer turns gate
+findings into Markdown intake for Turbo Brain’s searchable vault and MCP
+reader. A separate consumer uses RuVector TypeSafe to classify review
+findings for human triage. The review gate owns the verdict.
 
-**What you configure.** The kit provides empty state templates, the handoff
-and QA commands, and a secrets helper. Choose where your memory lives and
-which state to back up. Supply your own consolidation and backup jobs, storage,
-and credentials. The secrets helper uses an available OS backend or encrypted
+**Recovery.** Git preserves published code, ledger, and memory revisions.
+In the reference setup, encrypted Time Machine covers the Mac cockpit. On
+Rigplane, a protected local archive captures runtime state and databases
+on a schedule. A separate Git snapshot excludes credentials and other
+secrets before it goes to a private offsite mirror with its SHA-256 checksum
+and source revision. Check the exclusions, freshness, and archive integrity.
+Verify the checksum and match the embedded revision to the expected capture.
+Run an isolated restore drill to confirm you can recover the state your work
+needs. Restrict access to the archives and set retention for both locations.
+
+**What you configure.** The kit provides empty state templates, handoff and
+QA commands, and a secrets helper. OpenClaw, Slack, Turbo Brain, RuVector
+TypeSafe, and backup storage are reference deployment components. Supply the
+integration settings, credentials, and scheduled jobs for your environment.
+The secrets helper uses an available OS backend or encrypted
 file storage where configured. It warns before using its plaintext fallback.
 Execution environments can supply their own secrets store.
 

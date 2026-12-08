@@ -46,7 +46,7 @@ whether to merge. For a Codex-built change, use
 
 ## Start in the cockpit. Run on Rigplane.
 
-[![A laptop or Codespace cockpit reaches a persistent Linux Rigplane VPS through DevPod or SSH. OpenClaw on Rigplane runs scheduled jobs and sends results or alerts to Slack, where teams and clients can also discuss work and review results. Both planes use a project Git remote and a separate private handoff ledger.](docs/media/walkthrough-rigplane.svg)](docs/media/walkthrough-rigplane.svg)
+[![A laptop or Codespace cockpit reaches a persistent Linux Rigplane VPS through DevPod or SSH. OpenClaw sends job reports and alerts to Slack. Teams and clients can @mention AI bots to request development work and review progress in authorized threads. Both planes use a project Git remote and a separate private handoff ledger.](docs/media/walkthrough-rigplane.svg)](docs/media/walkthrough-rigplane.svg)
 
 Use your laptop or a Codespace as the cockpit. For a persistent worker, use a
 Linux VPS as Rigplane and connect through DevPod or SSH. For disposable
@@ -61,17 +61,19 @@ human merge workflow.
 **Keep running when the cockpit closes.** In the reference setup, the
 OpenClaw Gateway on Rigplane starts scheduled scripts and agent jobs for
 health checks, backups, and reports. Configured jobs send summaries or
-failure alerts to Slack. Teams and clients can also use shared threads to
-clarify requirements, discuss work in progress, review results, and agree
-on next steps. The operator supplies OpenClaw, the Slack app, the job
-definitions, delivery routes, and channel access. Keep credentials out of Git.
+failure alerts to Slack. In an authorized Slack thread, teams and clients can
+**@mention an AI bot** to request development work, clarify requirements, and
+review progress. Code review and merge decisions stay in GitHub. Configure
+OpenClaw, the Slack app, job definitions, and channel access for your setup.
+Allowlist the senders who can request work and scope each bot to the relevant
+projects. Keep credentials out of Git.
 
 [Connect an execution plane](runbooks/remote-execution.md) ·
 [Ship and claim a handoff](runbooks/handoff.md)
 
 ## Carry context forward. Keep recovery copies.
 
-[![Cockpit and Rigplane capture separate inbox notes, sync them through private Git, and feed one consolidator. The next session recalls the curated facts. Recovery uses local and private offsite copies.](docs/media/walkthrough-memory.svg)](docs/media/walkthrough-memory.svg)
+[![Cockpit and Rigplane capture separate inbox notes, sync them through private Git, and feed one consolidator. Turbo Brain supports recall through MCP, and RuVector TypeSafe classifies review findings. Recovery uses encrypted Mac backups, local VPS archives, and a separate private offsite copy.](docs/media/walkthrough-memory.svg)](docs/media/walkthrough-memory.svg)
 
 1. **Capture.** The cockpit and Rigplane write dated notes in separate inbox
    files. Save decisions, gotchas, and lessons with links to the relevant
@@ -85,11 +87,18 @@ definitions, delivery routes, and channel access. Keep credentials out of Git.
    then search again with what you learned. Follow the evidence link when you
    need the original result.
 
-A persistent Rigplane can use two recovery copies. Keep a local full-state
-archive and send a separate, secrets-excluded snapshot to private offsite
-storage. Record its source revision, verify the archive and revision, and test
-restoration in an isolated environment. The kit starts with empty state and
-templates. You configure memory consolidation, backup schedules, and storage.
+In the reference deployment, **Turbo Brain** makes project context searchable
+through its vault and MCP reader. **RuVector TypeSafe** classifies review
+findings for human triage. The gate log supplies evidence to both paths.
+
+The Mac cockpit uses encrypted Time Machine backups. Rigplane keeps protected
+local archives of runtime state and databases. A separate Git snapshot
+excludes secrets before it goes to a private offsite mirror with a checksum
+and source revision. Audit freshness, archive integrity, SHA-256, and revision.
+Test restores in an isolated environment.
+
+The public kit starts with empty state and templates. Configure the reference
+integrations, consolidation, backup schedules, and storage separately.
 
 [See how memory and recovery fit together](docs/ARCHITECTURE.md#memory-and-recovery)
 
