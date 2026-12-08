@@ -66,12 +66,19 @@ handoff ledger carries task ownership and progress. The QA report records
 what merged and which live checks ran. Use these records as pointers when
 you capture a lesson in memory.
 
-**Cross-session memory.** Keep a private Git repository for your working
-memory. Capture dated decisions, gotchas, and lessons while they are fresh.
-Each plane can write its own inbox notes. Consolidate reusable facts into an
-index and topic files on a schedule that fits your team. On the next task,
-read the index, open the relevant notes, and search again with the context
-you found. Review what you share before recording any customer or project data.
+**Cross-session memory.** Use a private Git repository for working memory.
+In the reference setup, both planes pull before working and capture their
+lessons in distinct dated inbox files. The sync job publishes memory-only
+changes. One scheduled job consolidates both inboxes into the project index,
+decision notes, and gotchas. Keeping one writer for those curated files
+prevents the cockpit and Rigplane from rewriting each other's work. If sync
+finds a conflict, record it and stop for reconciliation. On the next task,
+read the index, open the relevant notes, and search again using what you
+found. For example, a remote run might discover that a fixture needs an
+explicit path. Capture the lesson and a link to the QA report. The next
+session can look up that fixture in the index and read the evidence before it
+plans its checks. Review what you share before recording customer or project
+data.
 
 **Recovery.** Git preserves published code, ledger, and memory revisions.
 A persistent worker can also hold runtime state and local work that needs a

@@ -44,19 +44,22 @@
   <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Independent review, pinned to the commit</text>
   <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">The gate checks the diff and records evidence for the exact PR head.</text>
   <path class="edge" d="M282 300H330" marker-end="url(#arrow)"/>
-  <path class="signal" d="M282 300H330" pathLength="1" stroke="#8cddc4" style="--delay:0.1s"/>
+  <path class="signal" d="M282 300H330" pathLength="1" stroke="#8cddc4" style="--delay:0.10s"/>
   <path class="edge" d="M565 300H631" marker-end="url(#arrow)"/>
   <path class="signal" d="M565 300H631" pathLength="1" stroke="#8cddc4" style="--delay:0.45s"/>
   <path class="edge" d="M877 300H925" marker-end="url(#arrow)"/>
-  <path class="signal" d="M877 300H925" pathLength="1" stroke="#f5bc69" style="--delay:0.8s"/>
+  <path class="signal" d="M877 300H925" pathLength="1" stroke="#f5bc69" style="--delay:0.80s"/>
   <path class="edge" d="M448 368V411" marker-end="url(#arrow)"/>
-  <path class="signal" d="M448 368V411" pathLength="1" stroke="#f3a696" style="--delay:0.9s"/>
+  <path class="signal" d="M448 368V411" pathLength="1" stroke="#f3a696" style="--delay:0.90s"/>
   <path class="edge" d="M565 328H585Q596 328 596 339V411" marker-end="url(#arrow)"/>
-  <path class="signal" d="M565 328H585Q596 328 596 339V411" pathLength="1" stroke="#f5bc69" style="--delay:1.1s"/>
+  <path class="signal" d="M565 328H585Q596 328 596 339V411" pathLength="1" stroke="#f5bc69" style="--delay:1.10s"/>
+  <path d="M586 392H606" stroke="#152536" stroke-width="7"/>
+  <path class="edge" d="M690 368V384Q690 392 682 392H371Q363 392 363 400V411" marker-end="url(#arrow)"/>
+  <path class="signal" d="M690 368V384Q690 392 682 392H371Q363 392 363 400V411" pathLength="1" stroke="#f3a696" style="--delay:0.90s"/>
   <path class="edge" d="M922 484H996Q1006 484 1006 474V368" marker-end="url(#arrow)"/>
-  <path class="signal" d="M922 484H996Q1006 484 1006 474V368" pathLength="1" stroke="#f5bc69" style="--delay:1.4s"/>
+  <path class="signal" d="M922 484H996Q1006 484 1006 474V368" pathLength="1" stroke="#f5bc69" style="--delay:1.40s"/>
   <path class="edge" d="M182 411V368" marker-end="url(#arrow)"/>
-  <path class="signal" d="M182 411V368" pathLength="1" stroke="#f3a696" style="--delay:1.5s"/>
+  <path class="signal" d="M182 411V368" pathLength="1" stroke="#f3a696" style="--delay:1.50s"/>
   <text x="276" y="390" class="edge-label" fill="#f3a696" text-anchor="middle">Revise and rerun</text>
   <g class="card"><rect x="46" y="232" width="236" height="136" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
   <text x="65" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">INPUT</text>
@@ -85,8 +88,8 @@
   <g class="card"><rect x="46" y="411" width="463" height="143" rx="11" fill="#302932" stroke="#895d5b"/>
   <text x="65" y="438" class="eyebrow" fill="#f3a696" text-anchor="start">FAIL CLOSED</text>
   <text x="65" y="471" class="card-title" fill="#fff6e5" text-anchor="start">REVISE</text>
-  <text x="65" y="502" class="card-copy" fill="#bfcedb" text-anchor="start">A failed check or a missing or ambiguous verdict.</text>
-  <text x="65" y="526" class="card-copy" fill="#bfcedb" text-anchor="start">Fix the diff and rerun on the new commit.</text>
+  <text x="65" y="502" class="card-copy" fill="#bfcedb" text-anchor="start">Failed checks or reviewer findings.</text>
+  <text x="65" y="526" class="card-copy" fill="#bfcedb" text-anchor="start">Missing or ambiguous verdicts also block approval.</text>
   </g>
   <g class="card"><rect x="560" y="411" width="362" height="143" rx="11" fill="#302b2c" stroke="#986f43"/>
   <text x="579" y="438" class="eyebrow" fill="#f5bc69" text-anchor="start">OPT-IN LANE</text>

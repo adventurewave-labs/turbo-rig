@@ -45,15 +45,15 @@
   <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Give agents a workflow your team can inspect from spec through deployment.</text>
   <path class="edge" d="M216 356V379M600 356V379M984 356V379M150 379H1050" />
   <path class="edge" d="M150 379V402" marker-end="url(#arrow)"/>
-  <path class="signal" d="M150 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="signal" d="M150 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
   <path class="edge" d="M375 379V402" marker-end="url(#arrow)"/>
-  <path class="signal" d="M375 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="signal" d="M375 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
   <path class="edge" d="M600 379V402" marker-end="url(#arrow)"/>
-  <path class="signal" d="M600 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="signal" d="M600 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
   <path class="edge" d="M825 379V402" marker-end="url(#arrow)"/>
-  <path class="signal" d="M825 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="signal" d="M825 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
   <path class="edge" d="M1050 379V402" marker-end="url(#arrow)"/>
-  <path class="signal" d="M1050 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="signal" d="M1050 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>
   <path class="edge" d="M254 480H271" marker-end="url(#arrow)"/>
   <path class="signal" d="M254 480H271" pathLength="1" stroke="#8cddc4" style="--delay:0.65s"/>
   <path class="edge" d="M479 480H496" marker-end="url(#arrow)"/>
@@ -61,7 +61,7 @@
   <path class="edge" d="M704 480H721" marker-end="url(#arrow)"/>
   <path class="signal" d="M704 480H721" pathLength="1" stroke="#8cddc4" style="--delay:1.29s"/>
   <path class="edge" d="M929 480H946" marker-end="url(#arrow)"/>
-  <path class="signal" d="M929 480H946" pathLength="1" stroke="#8cddc4" style="--delay:1.6099999999999999s"/>
+  <path class="signal" d="M929 480H946" pathLength="1" stroke="#8cddc4" style="--delay:1.61s"/>
   <g class="card"><rect x="46" y="234" width="340" height="122" rx="11" fill="#302b2c" stroke="#986f43"/>
   <text x="65" y="261" class="eyebrow" fill="#f5bc69" text-anchor="start">PROJECT RULES</text>
   <text x="65" y="294" class="card-title" fill="#fff6e5" text-anchor="start">Constitution</text>

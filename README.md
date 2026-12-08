@@ -30,15 +30,16 @@ that work ended.
 
 The gate reads rules from the trusted base and checks the target diff. A Codex
 builder can hand the diff to Claude, and a Claude builder can hand it to Codex.
-A custom lane can supply another reviewer family. A failed check or a missing
-or ambiguous verdict means `REVISE`. Fix the findings and rerun on the new
-commit.
+A custom lane can supply another reviewer family. Failed checks, reviewer findings, and missing or ambiguous verdicts
+block approval. Fix the findings and rerun on the new commit.
 
 For narrowly scoped changes, a repository can opt into deterministic review.
 Its declared guard paths must be unchanged, at least one check must run,
 and all declared checks must pass. Either approval path can produce a GitHub
 receipt tied to the exact PR head. A person reads the evidence and decides
-whether to merge.
+whether to merge. For a Codex-built change, use
+`--builder-family openai --reviewer claude`. After opening the PR, run
+`review.sh --pr NUMBER` with those same options to post the head-pinned receipt.
 
 [Configure the review gate](runbooks/cross-review.md) ·
 [Run post-merge QA](runbooks/qa-handoff.md)
@@ -62,13 +63,19 @@ human merge workflow.
 
 ## Carry context forward. Keep recovery copies.
 
-[![A dated inbox feeds versioned project memory for the next session. Operator-managed backups produce a local archive and a scoped private offsite copy for verification and recovery.](docs/media/walkthrough-memory.svg)](docs/media/walkthrough-memory.svg)
+[![Cockpit and Rigplane capture separate inbox notes, sync them through private Git, and feed one consolidator. The next session recalls the curated facts. Recovery uses local and private offsite copies.](docs/media/walkthrough-memory.svg)](docs/media/walkthrough-memory.svg)
 
-Record decisions, gotchas, and links to specs, gate receipts, and QA in a dated
-inbox. Curate the reusable facts in a project index and notes in your private
-Git memory. The next session reads the index, opens the relevant notes, and
-searches again with that context. Keep credentials in your OS secret store or
-execution environment.
+1. **Capture.** The cockpit and Rigplane write dated notes in separate inbox
+   files. Save decisions, gotchas, and lessons with links to the relevant
+   spec, PR receipt, or QA report.
+2. **Sync.** Each plane pulls the latest memory and publishes its own inbox
+   changes to a private Git repository. The history shows what changed.
+3. **Consolidate.** One scheduled writer reads the inboxes, folds recurring
+   findings into the project index, decisions, and gotchas, and commits the
+   curated files.
+4. **Recall.** Start the next session with the index. Open the relevant notes,
+   then search again with what you learned. Follow the evidence link when you
+   need the original result.
 
 A persistent Rigplane can use two recovery copies. Keep a local full-state
 archive and send a separate, secrets-excluded snapshot to private offsite

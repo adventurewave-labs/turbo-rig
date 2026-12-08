@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
   <title id="title">Carry context forward. Keep recovery copies.</title>
-  <desc id="desc">Capture dated notes, decisions and gotchas in an inbox. Curate reusable facts in an indexed private Git memory repository, then recall them for the next task. A reference backup setup makes a local full-state archive and mirrors a separate scoped snapshot to private offsite storage. Verify archive integrity and source identity, then exercise an isolated restore. Configure consolidation and backups in your own environment.</desc>
+  <desc id="desc">Cockpit and Rigplane capture dated notes in separate inbox files and sync their memory changes to private Git. One scheduled writer consolidates them into the index, decisions and gotchas. The next session reads that index, looks up the relevant notes and searches again. A reference backup setup writes a protected local archive and mirrors a separate scoped snapshot to private offsite storage. Verify integrity and revision, then exercise an isolated restore.</desc>
   <defs>
     <linearGradient id="ink" x2="1" y2="1">
       <stop stop-color="#111d2d"/>
@@ -43,34 +43,42 @@
   <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">MEMORY AND RECOVERY</text>
   <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">Carry context forward. Keep recovery copies.</text>
   <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Store project knowledge in Git and back up the state you need to resume.</text>
-  <path class="edge" d="M384 300H428" marker-end="url(#arrow)"/>
-  <path class="signal" d="M384 300H428" pathLength="1" stroke="#8cddc4" style="--delay:0.15s"/>
-  <path class="edge" d="M767 300H811" marker-end="url(#arrow)"/>
-  <path class="signal" d="M767 300H811" pathLength="1" stroke="#8cddc4" style="--delay:0.65s"/>
+  <path class="edge" d="M302 300H330" marker-end="url(#arrow)"/>
+  <path class="signal" d="M302 300H330" pathLength="1" stroke="#8cddc4" style="--delay:0.15s"/>
+  <path class="edge" d="M586 300H614" marker-end="url(#arrow)"/>
+  <path class="signal" d="M586 300H614" pathLength="1" stroke="#8cddc4" style="--delay:0.52s"/>
+  <path class="edge" d="M870 300H898" marker-end="url(#arrow)"/>
+  <path class="signal" d="M870 300H898" pathLength="1" stroke="#8cddc4" style="--delay:0.89s"/>
   <path class="edge" d="M384 475H428" marker-end="url(#arrow)"/>
-  <path class="signal" d="M384 475H428" pathLength="1" stroke="#8cddc4" style="--delay:0.55s"/>
+  <path class="signal" d="M384 475H428" pathLength="1" stroke="#f5bc69" style="--delay:0.65s"/>
   <path class="edge" d="M767 475H811" marker-end="url(#arrow)"/>
-  <path class="signal" d="M767 475H811" pathLength="1" stroke="#8cddc4" style="--delay:1.05s"/>
-  <path class="edge" d="M982 362V387Q982 395 974 395H224Q215 395 215 386V362" marker-end="url(#arrow)"/>
-  <path class="signal" d="M982 362V387Q982 395 974 395H224Q215 395 215 386V362" pathLength="1" stroke="#8cddc4" style="--delay:1.3s"/>
-  <text x="599" y="390" class="edge-label" fill="#8cddc4" text-anchor="middle">Context for the next task</text>
-  <g class="card"><rect x="46" y="232" width="338" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="65" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">CAPTURE</text>
-  <text x="65" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Dated inbox</text>
-  <text x="65" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Decisions, gotchas and lessons</text>
-  <text x="65" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Links to specs, QA and receipts</text>
+  <path class="signal" d="M767 475H811" pathLength="1" stroke="#f5bc69" style="--delay:1.11s"/>
+  <path class="edge" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" marker-end="url(#arrow)"/>
+  <path class="signal" d="M1026 362V387Q1026 395 1018 395H182Q172 395 172 386V362" pathLength="1" stroke="#8cddc4" style="--delay:1.30s"/>
+  <text x="599" y="390" class="edge-label" fill="#8cddc4" text-anchor="middle">Apply the context and capture what you learn next</text>
+  <g class="card"><rect x="46" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="65" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">COCKPIT + RIGPLANE</text>
+  <text x="65" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Capture</text>
+  <text x="65" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Dated inbox per plane</text>
+  <text x="65" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Lessons and evidence links</text>
   </g>
-  <g class="card"><rect x="428" y="232" width="339" height="130" rx="11" fill="#142b34" stroke="#527f7d"/>
-  <text x="447" y="259" class="eyebrow" fill="#8cddc4" text-anchor="start">CONSOLIDATE</text>
-  <text x="447" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Private Git memory</text>
-  <text x="447" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Curated notes and project index</text>
-  <text x="447" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Versioned across sessions</text>
+  <g class="card"><rect x="330" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="349" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">PRIVATE GIT</text>
+  <text x="349" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Sync</text>
+  <text x="349" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Pull latest memory</text>
+  <text x="349" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">Publish inbox changes</text>
   </g>
-  <g class="card"><rect x="811" y="232" width="343" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
-  <text x="830" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">RECALL</text>
-  <text x="830" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Next session</text>
-  <text x="830" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Read the index, open the notes,</text>
-  <text x="830" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">then search again with context</text>
+  <g class="card"><rect x="614" y="232" width="256" height="130" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="633" y="259" class="eyebrow" fill="#8cddc4" text-anchor="start">ONE SCHEDULED WRITER</text>
+  <text x="633" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Consolidate</text>
+  <text x="633" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Project index, decisions</text>
+  <text x="633" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">and gotchas</text>
+  </g>
+  <g class="card"><rect x="898" y="232" width="256" height="130" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="917" y="259" class="eyebrow" fill="#bfcedb" text-anchor="start">NEXT SESSION</text>
+  <text x="917" y="292" class="card-title" fill="#fff6e5" text-anchor="start">Recall</text>
+  <text x="917" y="323" class="card-copy" fill="#bfcedb" text-anchor="start">Read index, open notes,</text>
+  <text x="917" y="347" class="card-copy" fill="#bfcedb" text-anchor="start">then search with context</text>
   </g>
   <g class="card"><rect x="46" y="414" width="338" height="145" rx="11" fill="#302b2c" stroke="#986f43"/>
   <text x="65" y="441" class="eyebrow" fill="#f5bc69" text-anchor="start">OPERATOR SETUP</text>
