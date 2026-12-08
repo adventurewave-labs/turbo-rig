@@ -1,6 +1,7 @@
 name: feature
 on:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,11 +10,12 @@ permissions:
 jobs:
   test-and-publish:
     # publish only from the kit repo (ghcr.io/adventurewave-labs/public-features)
-    if: github.repository == 'adventurewave-labs/turbo-rig'
+    if: github.repository == 'adventurewave-labs/turbo-rig' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Read the Feature release pins
         id: version
@@ -24,48 +26,56 @@ jobs:
           rig_tag="$(jq -er '.options.version.default' "$metadata")"
           [[ "$feature_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$rig_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          printf 'feature=%s\nrig=%s\n' "$feature_version" "$rig_tag" >> "$GITHUB_OUTPUT"
-          if [[ "$rig_tag" != "$GITHUB_REF_NAME" ]]; then
+          printf 'feature=%s\n' "$feature_version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$rig_tag" != "$GITHUB_REF_NAME" ]]; then
             echo "Feature $feature_version installs $rig_tag; the current tag only publishes the Rig channels."
+            exit 0
           fi
+          rig_sha="$(git rev-parse --verify "refs/tags/$rig_tag^{commit}")"
+          git merge-base --is-ancestor "$rig_sha" "$GITHUB_SHA"
+          printf 'rig_sha=%s\n' "$rig_sha" >> "$GITHUB_OUTPUT"
       - name: Test the default Feature install against the release tarball
-        if: steps.version.outputs.rig == github.ref_name
+        if: steps.version.outputs.rig_sha != ''
         # the exact contract features run under: install as ROOT, spine wired
         # for a non-root user — runners execute as `runner`, so sudo is the
         # elevation and the token rides --preserve-env, never argv
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RIG_SHA: ${{ steps.version.outputs.rig_sha }}
         run: |
           set -euo pipefail
           sudo useradd -m rigfeat || true
           sudo --preserve-env=GITHUB_TOKEN env _REMOTE_USER=rigfeat _REMOTE_USER_HOME=/home/rigfeat \
             bash src/turbo-rig/install.sh
-          sudo su -s /bin/bash rigfeat -c 'cd "$HOME" && bash /usr/local/share/turbo-rig/src/turbo-rig/test.sh'
+          feature_test="$(mktemp /tmp/turbo-rig-feature-test.XXXXXX)"
+          trap 'rm -f "$feature_test"' EXIT
+          install -m 0644 src/turbo-rig/test.sh "$feature_test"
+          sudo -u rigfeat -H env feature_test="$feature_test" bash -c 'cd "$HOME" && bash "$feature_test"'
           expected="$(mktemp -d)"
-          git archive "$GITHUB_SHA" | tar -xf - -C "$expected"
+          git archive "$RIG_SHA" | tar -xf - -C "$expected"
           diff -qr --no-dereference "$expected" /usr/local/share/turbo-rig
           for private in .agents/skills .claude/skills .codex/skills .zcode/skills .config/rig/env; do
             test ! -e "/home/rigfeat/$private"
             test ! -L "/home/rigfeat/$private"
           done
       - uses: docker/login-action@v3
-        if: steps.version.outputs.rig == github.ref_name
+        if: steps.version.outputs.rig_sha != ''
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the Feature
-        if: steps.version.outputs.rig == github.ref_name
+        if: steps.version.outputs.rig_sha != ''
         run: |
           set -euo pipefail
           npm install -g @devcontainers/cli@0.92.0
           devcontainer features publish -r ghcr.io -n adventurewave-labs/public-features src
       - uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
-        if: steps.version.outputs.rig == github.ref_name
+        if: steps.version.outputs.rig_sha != ''
         with:
           version: 1.3.2
       - name: Verify the published Feature by OCI digest
-        if: steps.version.outputs.rig == github.ref_name
+        if: steps.version.outputs.rig_sha != ''
         env:
           FEATURE_VERSION: ${{ steps.version.outputs.feature }}
         run: |
