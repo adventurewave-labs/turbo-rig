@@ -72,7 +72,10 @@ configured agent. The PR and gate receipt stay in GitHub for code review
 and the human merge decision.
 
 Install and configure OpenClaw, the Slack app, destinations, job schedules,
-and permissions in your own environment. Keep credentials outside Git.
+and permissions in your own environment. Allowlist senders and channels that
+can request development work. Treat Slack messages as untrusted task input
+and scope each agent’s permissions to the project. Keep credentials outside
+Git.
 See the [OpenClaw automation guide](https://docs.openclaw.ai/automation/cron-jobs)
 and [delivery settings](https://docs.openclaw.ai/automation/cron-jobs/delivery).
 See [Slack threads and sessions](https://docs.openclaw.ai/channels/slack/threads-and-sessions)
@@ -107,12 +110,13 @@ findings for human triage. The review gate owns the verdict.
 
 **Recovery.** Git preserves published code, ledger, and memory revisions.
 In the reference setup, encrypted Time Machine covers the Mac cockpit. On
-Rigplane, a scheduled local archive captures runtime state and databases.
-A separate filtered Git snapshot goes to a private offsite mirror with its
-SHA-256 checksum and source revision. Check freshness and archive integrity,
-verify the checksum, and match the embedded revision to the expected capture.
+Rigplane, a protected local archive captures runtime state and databases
+on a schedule. A separate Git snapshot excludes credentials and other
+secrets before it goes to a private offsite mirror with its SHA-256 checksum
+and source revision. Check the exclusions, freshness, and archive integrity.
+Verify the checksum and match the embedded revision to the expected capture.
 Run an isolated restore drill to confirm you can recover the state your work
-needs. Set access and retention for both storage locations.
+needs. Restrict access to the archives and set retention for both locations.
 
 **What you configure.** The kit provides empty state templates, handoff and
 QA commands, and a secrets helper. OpenClaw, Slack, Turbo Brain, RuVector

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
   <title id="title">Carry context forward. Keep recovery copies.</title>
-  <desc id="desc">Each plane captures dated Markdown notes and syncs them through private Git. One writer consolidates them, and later sessions read, open, and re-query the project index. The review gate log feeds Turbo Brain’s vault and search through MCP. A separate RuVector TypeSafe classifier ranks review findings for human triage. The Mac cockpit uses encrypted Time Machine destinations. On Rigplane, a scheduled local archive captures runtime state and databases. A separate filtered Git snapshot goes to a private offsite mirror. Audit age, archive integrity, checksum, and source revision. Test restoration in an isolated environment.</desc>
+  <desc id="desc">Each plane captures dated Markdown notes and syncs them through private Git. One writer consolidates them, and later sessions read, open, and re-query the project index. The review gate log feeds Turbo Brain’s vault and search through MCP. A separate RuVector TypeSafe classifier ranks review findings for human triage. The Mac cockpit uses encrypted Time Machine destinations. On Rigplane, a scheduled local archive captures runtime state and databases. A separate Git snapshot excludes secrets before it goes to a private offsite mirror. Audit age, archive integrity, checksum, and source revision. Test restoration in an isolated environment.</desc>
   <defs>
     <linearGradient id="ink" x2="1" y2="1">
       <stop stop-color="#111d2d"/>
@@ -103,7 +103,7 @@
   <text x="349" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">State and databases</text>
   </g>
   <g class="card"><rect x="614" y="486" width="256" height="104" rx="11" fill="#302b2c" stroke="#986f43"/>
-  <text x="633" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">SEPARATE FILTERED CAPTURE</text>
+  <text x="633" y="513" class="eyebrow" fill="#f5bc69" text-anchor="start">EXCLUDE SECRETS</text>
   <text x="633" y="546" class="card-title" fill="#fff6e5" text-anchor="start">Private offsite copy</text>
   <text x="633" y="577" class="card-copy" fill="#bfcedb" text-anchor="start">Archive, SHA-256, Git rev</text>
   </g>

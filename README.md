@@ -65,7 +65,8 @@ failure alerts to Slack. In an authorized Slack thread, teams and clients can
 **@mention an AI bot** to request development work, clarify requirements, and
 review progress. Code review and merge decisions stay in GitHub. Configure
 OpenClaw, the Slack app, job definitions, and channel access for your setup.
-Keep credentials out of Git.
+Allowlist the senders who can request work and scope each bot to the relevant
+projects. Keep credentials out of Git.
 
 [Connect an execution plane](runbooks/remote-execution.md) ·
 [Ship and claim a handoff](runbooks/handoff.md)
@@ -90,11 +91,11 @@ In the reference deployment, **Turbo Brain** makes project context searchable
 through its vault and MCP reader. **RuVector TypeSafe** classifies review
 findings for human triage. The gate log supplies evidence to both paths.
 
-The Mac cockpit uses encrypted Time Machine backups. Rigplane keeps scheduled
-local archives of runtime state and databases. A separate filtered Git
-snapshot goes to a private offsite mirror with a checksum and source revision.
-The audit checks freshness, archive integrity, SHA-256, and revision. Test
-restores in an isolated environment.
+The Mac cockpit uses encrypted Time Machine backups. Rigplane keeps protected
+local archives of runtime state and databases. A separate Git snapshot
+excludes secrets before it goes to a private offsite mirror with a checksum
+and source revision. Audit freshness, archive integrity, SHA-256, and revision.
+Test restores in an isolated environment.
 
 The public kit starts with empty state and templates. Configure the reference
 integrations, consolidation, backup schedules, and storage separately.
