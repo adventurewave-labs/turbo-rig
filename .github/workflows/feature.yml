@@ -1,0 +1,102 @@
+name: feature
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test-and-publish:
+    # publish only from the kit repo (ghcr.io/adventurewave-labs/public-features)
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the Feature release pins
+        id: version
+        run: |
+          set -euo pipefail
+          metadata=src/turbo-rig/devcontainer-feature.json
+          feature_version="$(jq -er '.version' "$metadata")"
+          rig_tag="$(jq -er '.options.version.default' "$metadata")"
+          [[ "$feature_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$rig_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'feature=%s\nrig=%s\n' "$feature_version" "$rig_tag" >> "$GITHUB_OUTPUT"
+          if [[ "$rig_tag" != "$GITHUB_REF_NAME" ]]; then
+            echo "Feature $feature_version installs $rig_tag; the current tag only publishes the Rig channels."
+          fi
+      - name: Test the default Feature install against the release tarball
+        if: steps.version.outputs.rig == github.ref_name
+        # the exact contract features run under: install as ROOT, spine wired
+        # for a non-root user — runners execute as `runner`, so sudo is the
+        # elevation and the token rides --preserve-env, never argv
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sudo useradd -m rigfeat || true
+          sudo --preserve-env=GITHUB_TOKEN env _REMOTE_USER=rigfeat _REMOTE_USER_HOME=/home/rigfeat \
+            bash src/turbo-rig/install.sh
+          sudo su -s /bin/bash rigfeat -c 'HOME=/home/rigfeat bash src/turbo-rig/test.sh'
+          expected="$(mktemp -d)"
+          git archive "$GITHUB_SHA" | tar -xf - -C "$expected"
+          diff -qr --no-dereference "$expected" /usr/local/share/turbo-rig
+          for private in .agents/skills .claude/skills .codex/skills .zcode/skills .config/rig/env; do
+            test ! -e "/home/rigfeat/$private"
+            test ! -L "/home/rigfeat/$private"
+          done
+      - uses: docker/login-action@v3
+        if: steps.version.outputs.rig == github.ref_name
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the Feature
+        if: steps.version.outputs.rig == github.ref_name
+        run: |
+          set -euo pipefail
+          npm install -g @devcontainers/cli@0.92.0
+          devcontainer features publish -r ghcr.io -n adventurewave-labs/public-features src
+      - uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
+        if: steps.version.outputs.rig == github.ref_name
+        with:
+          version: 1.3.2
+      - name: Verify the published Feature by OCI digest
+        if: steps.version.outputs.rig == github.ref_name
+        env:
+          FEATURE_VERSION: ${{ steps.version.outputs.feature }}
+        run: |
+          set -euo pipefail
+          package=ghcr.io/adventurewave-labs/public-features/turbo-rig
+          digest="$(oras manifest fetch --descriptor "$package:$FEATURE_VERSION" | jq -er '.digest')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          layer="$(oras manifest fetch "$package@$digest" | jq -er '.layers | select(length == 1) | .[0].digest')"
+          [[ "$layer" =~ ^sha256:[0-9a-f]{64}$ ]]
+          work="$(mktemp -d)"
+          feature="$work/feature.tgz"
+          oras blob fetch --output "$feature" "$package@$layer"
+          printf '%s  %s\n' "${layer#sha256:}" "$feature" | sha256sum -c -
+          python3 - "$feature" <<'PY'
+          from pathlib import Path
+          import sys
+          import tarfile
+
+          expected = {"devcontainer-feature.json", "install.sh", "test.sh"}
+          with tarfile.open(sys.argv[1], "r:*") as archive:
+              seen = set()
+              for member in archive:
+                  name = member.name.removeprefix("./")
+                  if member.isdir() and name in {"", "."}:
+                      continue
+                  if member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or name not in expected or name in seen:
+                      raise SystemExit("Unexpected or duplicate OCI Feature member")
+                  if archive.extractfile(member).read() != (Path("src/turbo-rig") / name).read_bytes():
+                      raise SystemExit(f"OCI Feature differs from the tagged source: {name}")
+                  seen.add(name)
+              if seen != expected:
+                  raise SystemExit("OCI Feature is missing a source file")
+          PY
+          printf 'Verified Feature `%s@%s` and its default Rig installation.\n' "$package" "$digest" >> "$GITHUB_STEP_SUMMARY"

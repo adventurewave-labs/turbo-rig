@@ -1,0 +1,23 @@
+{
+  "id": "turbo-rig",
+  "version": "0.2.0",
+  "name": "turbo-rig",
+  "description": "The DevOps tool for AI coding agents — constitution, fail-closed gate, roster, memory. Installs a pinned release and wires the container user's spine (bootstrap --wire).",
+  "documentationURL": "https://turbo-rig.com",
+  "dependsOn": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "v0.6.0",
+      "description": "Release tag to install (pinned by default; bump deliberately)"
+    },
+    "rigHome": {
+      "type": "string",
+      "default": "/usr/local/share/turbo-rig",
+      "description": "System-wide install path for the rig"
+    }
+  }
+}

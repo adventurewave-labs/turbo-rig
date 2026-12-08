@@ -1,0 +1,68 @@
+name: docker
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    # publish only from the kit repo — the canonical checkout carries private
+    # state that must never be baked into an image (see .dockerignore)
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/adventurewave-labs/turbo-rig-public
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - uses: docker/build-push-action@v6
+        id: publish
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Verify the published image by digest
+        env:
+          IMAGE: ghcr.io/adventurewave-labs/turbo-rig-public
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          ref="$IMAGE@$DIGEST"
+          docker pull "$ref"
+          [[ "$(docker image inspect "$ref" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" == "$GITHUB_SHA" ]]
+          work="$(mktemp -d)"
+          container="$(docker create "$ref")"
+          trap 'docker rm "$container" >/dev/null' EXIT
+          mkdir "$work/expected" "$work/actual"
+          # Mirror the tracked documentation exclusions in .dockerignore.
+          git archive "$GITHUB_SHA" -- . ':(exclude)handoffs' ':(exclude)memory' ':(exclude)qa' | tar -xf - -C "$work/expected"
+          docker cp "$container:/opt/turbo-rig/." "$work/actual"
+          diff -qr --no-dereference "$work/expected" "$work/actual"
+          docker run --rm --network none --entrypoint bash "$ref" -euc '
+            for cli in gh claude codex; do command -v "$cli" >/dev/null; done
+            for dir in /root /home/*; do
+              for private in .agents/skills .claude/skills .codex/skills .zcode/skills .config/rig/env; do
+                test ! -e "$dir/$private"
+                test ! -L "$dir/$private"
+              done
+            done
+          '
+          printf 'Verified Docker image `%s` against the tagged kit and checked its home paths.\n' "$ref" >> "$GITHUB_STEP_SUMMARY"

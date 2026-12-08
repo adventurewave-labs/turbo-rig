@@ -1,0 +1,68 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tarball:
+    # This is the final repository slug after the private staging repository is renamed.
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$(cat KIT-VERSION)" == "$GITHUB_REF_NAME" ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run kit self-tests
+        run: |
+          set -euo pipefail
+          bash install.sh --selftest
+          bash scripts/roster.sh selftest
+          for script in review handoff qa-report merge-qa remote rig-log spec-init secret; do
+            bash "scripts/$script.sh" --selftest
+          done
+      - name: Build release archive and checksum
+        run: |
+          set -euo pipefail
+          archive="turbo-rig-$GITHUB_REF_NAME.tar.gz"
+          git archive --format=tar.gz --prefix=turbo-rig/ -o "$archive" "$GITHUB_SHA"
+          sha256sum "$archive" > "$archive.sha256"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          archive="turbo-rig-$GITHUB_REF_NAME.tar.gz"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes "See the [Quickstart](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/QUICKSTART.md)." \
+            "$archive" "$archive.sha256"
+
+  feature:
+    needs: tarball
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/feature.yml
+
+  docker:
+    needs: tarball
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
