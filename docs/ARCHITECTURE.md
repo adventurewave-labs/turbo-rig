@@ -65,8 +65,10 @@ scheduler. A scheduled job starts a script or an agent run. The VPS records
 the run and can keep local output such as audit reports or backups. When
 delivery is configured, OpenClaw sends a summary or a failure alert through
 the connected Slack app to the designated channel. Check execution and
-delivery separately when troubleshooting a missing message. The PR and gate
-receipt stay in GitHub for the human merge decision.
+delivery separately when troubleshooting a missing message. Teams and clients
+can also use shared Slack threads to clarify requirements, review progress and
+results, and agree on next steps. The PR and gate receipt stay in GitHub for
+code review and the human merge decision.
 
 Install and configure OpenClaw, the Slack app, destinations, job schedules,
 and permissions in your own environment. Keep credentials outside Git.
