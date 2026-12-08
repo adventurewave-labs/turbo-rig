@@ -58,6 +58,21 @@ See the [remote execution runbook](../runbooks/remote-execution.md), the
 [handoff protocol](../runbooks/handoff.md), and the
 [two-Codespace guide](CODESPACES.md).
 
+### Always-on automation and Slack
+
+In the reference deployment, Rigplane hosts the OpenClaw Gateway and its
+scheduler. A scheduled job starts a script or an agent run. The VPS records
+the run and can keep local output such as audit reports or backups. When
+delivery is configured, OpenClaw sends a summary or a failure alert through
+the connected Slack app to the designated channel. Check execution and
+delivery separately when troubleshooting a missing message. The PR and gate
+receipt stay in GitHub for the human merge decision.
+
+Install and configure OpenClaw, the Slack app, destinations, job schedules,
+and permissions in your own environment. Keep credentials outside Git.
+See the [OpenClaw automation guide](https://docs.openclaw.ai/automation/cron-jobs)
+and [delivery settings](https://docs.openclaw.ai/automation/cron-jobs/delivery).
+
 ## Memory and recovery
 
 **Working evidence.** The branch and spec carry the proposed change and

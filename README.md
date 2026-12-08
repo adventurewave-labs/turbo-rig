@@ -46,7 +46,7 @@ whether to merge. For a Codex-built change, use
 
 ## Start in the cockpit. Run on Rigplane.
 
-[![A laptop or Codespace cockpit reaches a persistent Linux Rigplane VPS through DevPod or SSH. Both use a project Git remote and a separate private handoff ledger.](docs/media/walkthrough-rigplane.svg)](docs/media/walkthrough-rigplane.svg)
+[![A laptop or Codespace cockpit reaches a persistent Linux Rigplane VPS through DevPod or SSH. OpenClaw on Rigplane runs scheduled jobs and sends results or alerts to Slack. Both planes use a project Git remote and a separate private handoff ledger.](docs/media/walkthrough-rigplane.svg)](docs/media/walkthrough-rigplane.svg)
 
 Use your laptop or a Codespace as the cockpit. For a persistent worker, use a
 Linux VPS as Rigplane and connect through DevPod or SSH. For disposable
@@ -57,6 +57,13 @@ ledger carries the task context. The cockpit pushes the branch and ships a
 handoff. The worker claims it, sends heartbeats while it works, and records
 completion with its results. The branch goes back through the same PR and
 human merge workflow.
+
+**Keep running when the cockpit closes.** In the reference setup, the
+OpenClaw Gateway on Rigplane starts scheduled scripts and agent jobs for
+health checks, backups, and reports. Configured jobs send summaries or
+failure alerts to a Slack channel. The operator supplies OpenClaw, the Slack
+app, the job definitions, and the delivery routes. Keep the credentials out
+of Git.
 
 [Connect an execution plane](runbooks/remote-execution.md) ·
 [Ship and claim a handoff](runbooks/handoff.md)
