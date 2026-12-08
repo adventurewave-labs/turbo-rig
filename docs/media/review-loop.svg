@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="title desc">
+  <title id="title">Turbo Rig / review loop</title>
+  <desc id="desc">A builder commits on a worktree. A reviewer from a different family returns a verdict. A human decides whether to merge.</desc>
+  <style>
+    text {font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse {animation: signal 4.2s ease-in-out 1 both}
+      .station-1 {animation: mark .65s 1.15s ease-out 1}
+      .station-2 {animation: mark .65s 2.45s ease-out 1}
+      @keyframes signal {
+        0%, 9% {transform: translateY(0); opacity:1}
+        40%,49% {transform: translateY(79px);opacity:1}
+        79%,86% {transform: translateY(158px);opacity:1}
+        100% {transform: translateY(158px);opacity:0}
+      }
+      @keyframes mark {0%,100% {opacity:1} 38% {opacity:.6}}
+    }
+  </style>
+  <rect x=".5" y=".5" width="719" height="379" rx="15" fill="#101c2c" stroke="#334960"/>
+  <path d="M1 60H719" stroke="#334960"/>
+  <circle cx="26" cy="31" r="4" fill="#f0b85b"/>
+  <circle cx="42" cy="31" r="4" fill="#8bd9c4"/>
+  <text x="61" y="36" fill="#d8e1eb" font-size="15" font-weight="700">Turbo Rig / review loop</text>
+  <path d="M58 120V278" stroke="#526880" stroke-dasharray="3 6" stroke-linecap="round" stroke-width="2"/>
+
+  <g class="station station-0">
+    <circle cx="58" cy="120" r="7" fill="#17283b" stroke="#f0b85b" stroke-width="2"/>
+    <rect x="84" y="93" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="100" width="3" height="41" rx="1.5" fill="#f0b85b"/>
+    <text x="104" y="115" fill="#f4f6fa" font-size="16" font-weight="700">Build</text>
+    <text x="104" y="135" fill="#b9c6d5" font-size="12">Commit an isolated change in a Git worktree</text>
+    <text x="665" y="126" text-anchor="end" fill="#f0b85b" font-size="12">BUILDER</text>
+  </g>
+  <g class="station station-1">
+    <circle cx="58" cy="199" r="7" fill="#17283b" stroke="#8bd9c4" stroke-width="2"/>
+    <rect x="84" y="172" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="179" width="3" height="41" rx="1.5" fill="#8bd9c4"/>
+    <text x="104" y="194" fill="#f4f6fa" font-size="16" font-weight="700">Review</text>
+    <text x="104" y="214" fill="#b9c6d5" font-size="12">Run checks and review the diff across model families</text>
+    <text x="665" y="205" text-anchor="end" fill="#8bd9c4" font-size="12">APPROVED</text>
+  </g>
+  <g class="station station-2">
+    <circle cx="58" cy="278" r="7" fill="#17283b" stroke="#f6f2e8" stroke-width="2"/>
+    <rect x="84" y="251" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="258" width="3" height="41" rx="1.5" fill="#f6f2e8"/>
+    <text x="104" y="273" fill="#f4f6fa" font-size="16" font-weight="700">Merge</text>
+    <text x="104" y="293" fill="#b9c6d5" font-size="12">Read the verdict and decide on the pull request</text>
+    <text x="665" y="284" text-anchor="end" fill="#f6f2e8" font-size="12">HUMAN</text>
+  </g>
+  <circle class="pulse" cx="58" cy="120" r="3" fill="#f0b85b" opacity="0"/>
+  <path d="M24 329H696" stroke="#334960"/>
+  <text x="34" y="355" fill="#8bd9c4" font-size="13">One change · one independent verdict · one human decision</text>
+</svg>

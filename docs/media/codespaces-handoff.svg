@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="title desc">
+  <title id="title">Turbo Rig / Codespaces handoff</title>
+  <desc id="desc">Push a project branch from the cockpit. Claim the private handoff from an execution Codespace. Verify the result and open a pull request.</desc>
+  <style>
+    text {font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse {animation: signal 4.2s ease-in-out 1 both}
+      .station-1 {animation: mark .65s 1.15s ease-out 1}
+      .station-2 {animation: mark .65s 2.45s ease-out 1}
+      @keyframes signal {
+        0%, 9% {transform: translateY(0); opacity:1}
+        40%,49% {transform: translateY(79px);opacity:1}
+        79%,86% {transform: translateY(158px);opacity:1}
+        100% {transform: translateY(158px);opacity:0}
+      }
+      @keyframes mark {0%,100% {opacity:1} 38% {opacity:.6}}
+    }
+  </style>
+  <rect x=".5" y=".5" width="719" height="379" rx="15" fill="#101c2c" stroke="#334960"/>
+  <path d="M1 60H719" stroke="#334960"/>
+  <circle cx="26" cy="31" r="4" fill="#f0b85b"/>
+  <circle cx="42" cy="31" r="4" fill="#8bd9c4"/>
+  <text x="61" y="36" fill="#d8e1eb" font-size="15" font-weight="700">Turbo Rig / Codespaces handoff</text>
+  <path d="M58 120V278" stroke="#526880" stroke-dasharray="3 6" stroke-linecap="round" stroke-width="2"/>
+
+  <g class="station station-0">
+    <circle cx="58" cy="120" r="7" fill="#17283b" stroke="#f0b85b" stroke-width="2"/>
+    <rect x="84" y="93" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="100" width="3" height="41" rx="1.5" fill="#f0b85b"/>
+    <text x="104" y="115" fill="#f4f6fa" font-size="16" font-weight="700">Cockpit</text>
+    <text x="104" y="135" fill="#b9c6d5" font-size="12">Push the work branch and write the handoff</text>
+    <text x="665" y="126" text-anchor="end" fill="#f0b85b" font-size="12">SHIP</text>
+  </g>
+  <g class="station station-1">
+    <circle cx="58" cy="199" r="7" fill="#17283b" stroke="#8bd9c4" stroke-width="2"/>
+    <rect x="84" y="172" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="179" width="3" height="41" rx="1.5" fill="#8bd9c4"/>
+    <text x="104" y="194" fill="#f4f6fa" font-size="16" font-weight="700">Rigplane</text>
+    <text x="104" y="214" fill="#b9c6d5" font-size="12">Claim the handoff and continue from the same branch</text>
+    <text x="665" y="205" text-anchor="end" fill="#8bd9c4" font-size="12">WORK</text>
+  </g>
+  <g class="station station-2">
+    <circle cx="58" cy="278" r="7" fill="#17283b" stroke="#f6f2e8" stroke-width="2"/>
+    <rect x="84" y="251" width="602" height="55" rx="8" fill="#192a3f" stroke="#334960"/>
+    <rect x="84" y="258" width="3" height="41" rx="1.5" fill="#f6f2e8"/>
+    <text x="104" y="273" fill="#f4f6fa" font-size="16" font-weight="700">Pull request</text>
+    <text x="104" y="293" fill="#b9c6d5" font-size="12">Attach the verdict and hand the merge to a human</text>
+    <text x="665" y="284" text-anchor="end" fill="#f6f2e8" font-size="12">REVIEW</text>
+  </g>
+  <circle class="pulse" cx="58" cy="120" r="3" fill="#f0b85b" opacity="0"/>
+  <path d="M24 329H696" stroke="#334960"/>
+  <text x="34" y="355" fill="#8bd9c4" font-size="13">Git carries the branch and handoff between workspaces</text>
+</svg>
