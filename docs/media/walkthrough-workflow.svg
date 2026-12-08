@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">From task to verified change</title>
+  <desc id="desc">The project constitution and team roster guide a five-stage loop. Specify and agree acceptance checks, build on a Git worktree, review against the trusted base, hand a human an approved PR, and verify the merged result. Save the evidence for the next task.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#111d2d"/>
+      <stop offset="1" stop-color="#192e40"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22 0H0V22" fill="none" stroke="#a4bfd5" stroke-opacity=".12"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="675" rx="26"/></clipPath>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#7994aa"/>
+    </marker>
+  </defs>
+  <style>
+    .brand {font:760 15px system-ui,sans-serif;letter-spacing:1.8px}
+    .eyebrow {font:650 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.3px}
+    .title {font:740 53px system-ui,sans-serif;letter-spacing:-2.5px}
+    .sub {font:23px system-ui,sans-serif}
+    .card-title {font:720 26px system-ui,sans-serif;letter-spacing:-.5px}
+    .card-copy {font:18.5px system-ui,sans-serif}
+    .edge-label {font:650 14px system-ui,sans-serif;paint-order:stroke;stroke:#152536;stroke-width:6px;stroke-linejoin:round}
+    .footer {font:590 18px system-ui,sans-serif}
+    .edge {fill:none;stroke:#7994aa;stroke-width:1.55;stroke-linejoin:round}
+    .signal {opacity:0;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.15 1.1;stroke-dashoffset:.15}
+    @media (prefers-reduced-motion:no-preference) {
+      .signal {animation:travel 1.35s var(--delay) ease-in-out 1 both}
+    }
+    @keyframes travel {
+      0% {stroke-dashoffset:.15;opacity:0}
+      12% {opacity:1}
+      88% {opacity:1}
+      100% {stroke-dashoffset:-1.05;opacity:0}
+    }
+  </style>
+  <rect x=".5" y=".5" width="1199" height="674" rx="25.5" fill="url(#ink)" stroke="#445b70"/>
+  <rect x="0" y="214" width="1200" height="387" fill="url(#grid)" clip-path="url(#frame)"/>
+  <path d="M44 60H1156M44 214H1156M44 600H1156" fill="none" stroke="#4b6074"/>
+  <path d="M47 37L54 24H62L55 37ZM58 37L65 24H73L66 37Z" fill="#f5bc69"/>
+  <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
+  <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">THE WORKFLOW</text>
+  <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">From task to verified change</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Give agents a workflow your team can inspect from spec through deployment.</text>
+  <path class="edge" d="M216 356V379M600 356V379M984 356V379M150 379H1050" />
+  <path class="edge" d="M150 379V402" marker-end="url(#arrow)"/>
+  <path class="signal" d="M150 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="edge" d="M375 379V402" marker-end="url(#arrow)"/>
+  <path class="signal" d="M375 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="edge" d="M600 379V402" marker-end="url(#arrow)"/>
+  <path class="signal" d="M600 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="edge" d="M825 379V402" marker-end="url(#arrow)"/>
+  <path class="signal" d="M825 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="edge" d="M1050 379V402" marker-end="url(#arrow)"/>
+  <path class="signal" d="M1050 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.3s"/>
+  <path class="edge" d="M254 480H271" marker-end="url(#arrow)"/>
+  <path class="signal" d="M254 480H271" pathLength="1" stroke="#8cddc4" style="--delay:0.65s"/>
+  <path class="edge" d="M479 480H496" marker-end="url(#arrow)"/>
+  <path class="signal" d="M479 480H496" pathLength="1" stroke="#8cddc4" style="--delay:0.97s"/>
+  <path class="edge" d="M704 480H721" marker-end="url(#arrow)"/>
+  <path class="signal" d="M704 480H721" pathLength="1" stroke="#8cddc4" style="--delay:1.29s"/>
+  <path class="edge" d="M929 480H946" marker-end="url(#arrow)"/>
+  <path class="signal" d="M929 480H946" pathLength="1" stroke="#8cddc4" style="--delay:1.6099999999999999s"/>
+  <g class="card"><rect x="46" y="234" width="340" height="122" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="65" y="261" class="eyebrow" fill="#f5bc69" text-anchor="start">PROJECT RULES</text>
+  <text x="65" y="294" class="card-title" fill="#fff6e5" text-anchor="start">Constitution</text>
+  <text x="65" y="325" class="card-copy" fill="#bfcedb" text-anchor="start">Invariants and declared checks</text>
+  </g>
+  <g class="card"><rect x="430" y="234" width="340" height="122" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="449" y="261" class="eyebrow" fill="#f5bc69" text-anchor="start">TEAM ROSTER</text>
+  <text x="449" y="294" class="card-title" fill="#fff6e5" text-anchor="start">Roles</text>
+  <text x="449" y="325" class="card-copy" fill="#bfcedb" text-anchor="start">Builder, reviewer and reserve</text>
+  </g>
+  <g class="card"><rect x="814" y="234" width="340" height="122" rx="11" fill="#302b2c" stroke="#986f43"/>
+  <text x="833" y="261" class="eyebrow" fill="#f5bc69" text-anchor="start">SHARED RECORD</text>
+  <text x="833" y="294" class="card-title" fill="#fff6e5" text-anchor="start">Evidence</text>
+  <text x="833" y="325" class="card-copy" fill="#bfcedb" text-anchor="start">Git history, receipts and QA</text>
+  </g>
+  <g class="card"><rect x="46" y="402" width="208" height="148" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="65" y="429" class="eyebrow" fill="#bfcedb" text-anchor="start">DEFINE</text>
+  <text x="65" y="462" class="card-title" fill="#fff6e5" text-anchor="start">Specify</text>
+  <text x="65" y="493" class="card-copy" fill="#bfcedb" text-anchor="start">Task, spec and</text>
+  <text x="65" y="517" class="card-copy" fill="#bfcedb" text-anchor="start">acceptance or UAT</text>
+  </g>
+  <g class="card"><rect x="271" y="402" width="208" height="148" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="290" y="429" class="eyebrow" fill="#bfcedb" text-anchor="start">IMPLEMENT</text>
+  <text x="290" y="462" class="card-title" fill="#fff6e5" text-anchor="start">Build</text>
+  <text x="290" y="493" class="card-copy" fill="#bfcedb" text-anchor="start">One Git worktree</text>
+  <text x="290" y="517" class="card-copy" fill="#bfcedb" text-anchor="start">per change</text>
+  </g>
+  <g class="card"><rect x="496" y="402" width="208" height="148" rx="11" fill="#142b34" stroke="#527f7d"/>
+  <text x="515" y="429" class="eyebrow" fill="#8cddc4" text-anchor="start">CHALLENGE</text>
+  <text x="515" y="462" class="card-title" fill="#fff6e5" text-anchor="start">Gate</text>
+  <text x="515" y="493" class="card-copy" fill="#bfcedb" text-anchor="start">Checks and an</text>
+  <text x="515" y="517" class="card-copy" fill="#bfcedb" text-anchor="start">independent review</text>
+  </g>
+  <g class="card"><rect x="721" y="402" width="208" height="148" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="740" y="429" class="eyebrow" fill="#bfcedb" text-anchor="start">DECIDE</text>
+  <text x="740" y="462" class="card-title" fill="#fff6e5" text-anchor="start">Merge</text>
+  <text x="740" y="493" class="card-copy" fill="#bfcedb" text-anchor="start">A human reviews</text>
+  <text x="740" y="517" class="card-copy" fill="#bfcedb" text-anchor="start">the approved PR</text>
+  </g>
+  <g class="card"><rect x="946" y="402" width="208" height="148" rx="11" fill="#1a2b3d" stroke="#4c6379"/>
+  <text x="965" y="429" class="eyebrow" fill="#bfcedb" text-anchor="start">CONFIRM</text>
+  <text x="965" y="462" class="card-title" fill="#fff6e5" text-anchor="start">Verify</text>
+  <text x="965" y="493" class="card-copy" fill="#bfcedb" text-anchor="start">Post-merge QA</text>
+  <text x="965" y="517" class="card-copy" fill="#bfcedb" text-anchor="start">and live checks</text>
+  </g>
+  <text x="46" y="640" class="footer" fill="#bfcedb" text-anchor="start">Start in a Codespace, a local shell or a container. The same Git workflow follows the change.</text>
+</svg>

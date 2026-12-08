@@ -1,6 +1,7 @@
 # Turbo Rig architecture
 
-[Open the full-size system map](media/system-map.svg)
+[Open the full-size system map](media/system-map.svg) ·
+[Return to the visual walkthrough](../README.md#from-task-to-verified-change)
 
 Turbo Rig connects a repository constitution, isolated Git worktrees, an
 independent review gate, and a human merge decision. The public kit provides the
@@ -41,16 +42,53 @@ private Git ledger carries handoff notes. The cockpit ships a handoff with
 it done after attaching its results. The ledger writes have their own ownership
 checks. The project code still goes through a PR and a human merge.
 
-The remote launcher can run commands in Codespaces, Cloud Shell, or InstaBox,
-and can copy selected output back. The manual DevPod/VPS path is documented
-separately. Dispatcher and CI integrations are configurable extensions. The
-default kit does not provision a dispatcher or require a standing server.
+**Rigplane** is the role of a persistent Linux execution plane. Connect your
+cockpit to a VPS through DevPod with its SSH provider or use a shell over SSH.
+Commands can run on that plane while the session stays in the cockpit. A
+handoff moves the work itself, including its branch and a resumable task note.
+For temporary work, the remote launcher supports Codespaces, Cloud Shell, and
+InstaBox, including retrieval of selected outputs.
 
-Keep credentials outside Git. The secrets helper uses an available OS backend
-or encrypted file storage where configured, and warns before the plaintext
-fallback. Execution environments can supply their own secret store. Project
-memory, handoff records, QA reports, and the repo list start with templates or
-stubs. They belong to your setup.
+The kit documents optional extensions for projects that need more automation.
+A dispatcher can pick up handoffs explicitly marked for automatic pickup. A
+PR or CI integration can run checks and post advisory evidence. These
+integrations require operator setup. A standing server is optional.
+
+See the [remote execution runbook](../runbooks/remote-execution.md), the
+[handoff protocol](../runbooks/handoff.md), and the
+[two-Codespace guide](CODESPACES.md).
+
+## Memory and recovery
+
+**Working evidence.** The branch and spec carry the proposed change and
+acceptance criteria. The gate records verdicts and check output. The
+handoff ledger carries task ownership and progress. The QA report records
+what merged and which live checks ran. Use these records as pointers when
+you capture a lesson in memory.
+
+**Cross-session memory.** Keep a private Git repository for your working
+memory. Capture dated decisions, gotchas, and lessons while they are fresh.
+Each plane can write its own inbox notes. Consolidate reusable facts into an
+index and topic files on a schedule that fits your team. On the next task,
+read the index, open the relevant notes, and search again with the context
+you found. Review what you share before recording any customer or project data.
+
+**Recovery.** Git preserves published code, ledger, and memory revisions.
+A persistent worker can also hold runtime state and local work that needs a
+separate backup. A reference setup writes a protected local full-state archive
+and sends a separate scoped snapshot with secrets excluded to a private offsite
+mirror. Record the source revision alongside the offsite archive. Check the
+archive integrity and match the embedded revision to the expected capture.
+Run an isolated restore drill to confirm that the data needed to resume
+is usable. Restrict access to both copies and set their retention and review
+schedules for your environment.
+
+**What you configure.** The kit provides empty state templates, the handoff
+and QA commands, and a secrets helper. Choose where your memory lives and
+which state to back up. Supply your own consolidation and backup jobs, storage,
+and credentials. The secrets helper uses an available OS backend or encrypted
+file storage where configured. It warns before using its plaintext fallback.
+Execution environments can supply their own secrets store.
 
 ## Distribution
 
@@ -73,4 +111,4 @@ runs the offline gate self-test.
 | Execution and handoff | [remote.sh](../scripts/remote.sh), [handoff.sh](../scripts/handoff.sh), [handoff ledger notes](../handoffs/README.md), [remote runbook](../runbooks/remote-execution.md), [handoff runbook](../runbooks/handoff.md), [Codespaces guide](CODESPACES.md) |
 | Distributed state | [secret.sh](../scripts/secret.sh), [memory stub](../memory/README.md), [repo list stub](../repos.txt), [Git ignore rules](../.gitignore) |
 | Release and packaging | [archive workflow](../.github/workflows/release.yml), [Docker workflow](../.github/workflows/docker.yml), [Dockerfile](../Dockerfile), [Docker exclusions](../.dockerignore), [Feature workflow](../.github/workflows/feature.yml), [Feature metadata](../src/turbo-rig/devcontainer-feature.json), [Feature installer](../src/turbo-rig/install.sh), [Feature test](../src/turbo-rig/test.sh), [Codespaces configuration](../.devcontainer/devcontainer.json), [Codespaces post-create](../.devcontainer/post-create.sh) |
-| Documentation and media | [README](../README.md), [license](../LICENSE), [README header](media/readme-header.svg), [review loop](media/review-loop.svg), [handoff diagram](media/codespaces-handoff.svg), [system map](media/system-map.svg), [two-Codespace demo](media/codespaces-demo.gif) |
+| Documentation and media | [README](../README.md), [license](../LICENSE), [README header](media/readme-header.svg), [review loop](media/review-loop.svg), [handoff diagram](media/codespaces-handoff.svg), [system map](media/system-map.svg), [workflow](media/walkthrough-workflow.svg), [gate](media/walkthrough-gate.svg), [Rigplane](media/walkthrough-rigplane.svg), [memory and recovery](media/walkthrough-memory.svg), [two-Codespace demo](media/codespaces-demo.gif) |

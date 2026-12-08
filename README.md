@@ -2,23 +2,96 @@
 
 **Public beta · v0.6.0 · MIT**
 
-Turbo Rig is a DevOps toolkit for AI coding agents. Give each change its own Git
-worktree, run your project's checks, and send the diff to a reviewer from a
-different model family. The gate fails closed when a check fails or a verdict is
-missing. A human reads the result and decides when to merge.
+Turbo Rig gives AI coding agents a repeatable path from task to verified
+change. Build in an isolated Git worktree, get a second model family to review
+the diff, and give a human the evidence to decide when to merge. Run the
+workflow from your laptop, a Codespace, or your own Linux VPS.
 
-[Quickstart](docs/QUICKSTART.md) · [Open in Codespaces](https://codespaces.new/adventurewave-labs/turbo-rig) ·
-[v0.6.0 release](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.0) ·
-[Project site](https://www.turbo-rig.com/)
+[Open in Codespaces](https://codespaces.new/adventurewave-labs/turbo-rig) ·
+[Quickstart](docs/QUICKSTART.md) · [Watch the two-Codespace demo](#see-the-handoff-in-action) ·
+[Turbo Rig website](https://www.turbo-rig.com/)
 
-![Build in a worktree, get independent review, and let a human decide whether to merge.](docs/media/review-loop.svg)
+## From task to verified change
 
-## Get started
+[![Project rules, a team roster, and shared evidence support the specify, build, review, merge, and verify workflow.](docs/media/walkthrough-workflow.svg)](docs/media/walkthrough-workflow.svg)
 
-Use GitHub Codespaces for a preconfigured Linux workspace, or install locally on
-macOS or Linux with Git, Bash, Python 3, Node.js with npm, curl, tar, and a SHA-256
-tool. GitHub CLI is needed for PR operations. Bring your own accounts for the
-builder and the reviewer.
+Start with an outcome and acceptance checks. The repository constitution sets
+the rules. The roster names the builder, reviewer, and reserve. Each change
+gets its own branch and worktree, so agents can work in parallel on different
+changes. After a human merges, post-merge QA records the merge, review
+evidence, and any configured live checks. The next agent can pick up where
+that work ended.
+
+[Explore the architecture and full kit inventory](docs/ARCHITECTURE.md#public-kit-inventory)
+
+## Independent review, pinned to the commit
+
+[![The gate runs declared checks, routes eligible diffs through independent or deterministic review, and pins approval to the PR head.](docs/media/walkthrough-gate.svg)](docs/media/walkthrough-gate.svg)
+
+The gate reads rules from the trusted base and checks the target diff. A Codex
+builder can hand the diff to Claude, and a Claude builder can hand it to Codex.
+A custom lane can supply another reviewer family. A failed check or a missing
+or ambiguous verdict means `REVISE`. Fix the findings and rerun on the new
+commit.
+
+For narrowly scoped changes, a repository can opt into deterministic review.
+Its declared guard paths must be unchanged, at least one check must run,
+and all declared checks must pass. Either approval path can produce a GitHub
+receipt tied to the exact PR head. A person reads the evidence and decides
+whether to merge.
+
+[Configure the review gate](runbooks/cross-review.md) ·
+[Run post-merge QA](runbooks/qa-handoff.md)
+
+## Start in the cockpit. Run on Rigplane.
+
+[![A laptop or Codespace cockpit reaches a persistent Linux Rigplane VPS through DevPod or SSH. Both use a project Git remote and a separate private handoff ledger.](docs/media/walkthrough-rigplane.svg)](docs/media/walkthrough-rigplane.svg)
+
+Use your laptop or a Codespace as the cockpit. For a persistent worker, use a
+Linux VPS as Rigplane and connect through DevPod or SSH. For disposable
+compute, run on Codespaces, Cloud Shell, or InstaBox.
+
+The project repository carries branches and commits. A separate private Git
+ledger carries the task context. The cockpit pushes the branch and ships a
+handoff. The worker claims it, sends heartbeats while it works, and records
+completion with its results. The branch goes back through the same PR and
+human merge workflow.
+
+[Connect an execution plane](runbooks/remote-execution.md) ·
+[Ship and claim a handoff](runbooks/handoff.md)
+
+## Carry context forward. Keep recovery copies.
+
+[![A dated inbox feeds versioned project memory for the next session. Operator-managed backups produce a local archive and a scoped private offsite copy for verification and recovery.](docs/media/walkthrough-memory.svg)](docs/media/walkthrough-memory.svg)
+
+Record decisions, gotchas, and links to specs, gate receipts, and QA in a dated
+inbox. Curate the reusable facts in a project index and notes in your private
+Git memory. The next session reads the index, opens the relevant notes, and
+searches again with that context. Keep credentials in your OS secret store or
+execution environment.
+
+A persistent Rigplane can use two recovery copies. Keep a local full-state
+archive and send a separate, secrets-excluded snapshot to private offsite
+storage. Record its source revision, verify the archive and revision, and test
+restoration in an isolated environment. The kit starts with empty state and
+templates. You configure memory consolidation, backup schedules, and storage.
+
+[See how memory and recovery fit together](docs/ARCHITECTURE.md#memory-and-recovery)
+
+## See the handoff in action
+
+![Two Codespaces demonstrate the cockpit handing off a branch, the rigplane claiming it, and the resulting PR.](docs/media/codespaces-demo.gif)
+
+[Open the kit in a Codespace](https://codespaces.new/adventurewave-labs/turbo-rig)
+and wait for `SELFTEST PASS`. To follow the demo, open a second Codespace,
+give both workspaces access to the project and your private handoff ledger,
+and follow the [two-Codespace guide](docs/CODESPACES.md).
+
+## Try it on your own project
+
+For a local install, use macOS or Linux with Git, Bash, Python 3, Node.js with
+npm, curl, tar, and a SHA-256 tool. Add GitHub CLI for PR operations and bring
+your own builder and reviewer accounts.
 
 ```bash
 rig_installer="$(mktemp)"
@@ -30,40 +103,10 @@ rm -f "$rig_installer"
 ```
 
 The installer checks the release checksum before installing to `~/turbo-rig`.
-Follow the [Quickstart](docs/QUICKSTART.md#2-configure-your-reviewer) to sign in
-to a reviewer and run your first gate.
+Follow the [Quickstart](docs/QUICKSTART.md#2-configure-your-reviewer) to
+authenticate a reviewer, create a worktree, and run your first gate.
 
-## Review a change
-
-1. Create a worktree with `scripts/wt.sh` and commit your change there.
-2. Run the gate. Set the builder family to the tool that made the change. For
-   example, use `--builder-family openai --reviewer claude` for a Codex change.
-3. Fix findings and rerun the gate on the latest commit. After approval, open a
-   PR and run `review.sh --pr NUMBER` with the same family options to attach a
-   receipt for the current head.
-4. A human reviews and merges the PR. Run [post-merge QA](runbooks/qa-handoff.md)
-   using the project's checks.
-
-## System map
-
-[![Turbo Rig system map covering installation, build, review, Git handoff, human merge, QA, and state.](docs/media/system-map.svg)](docs/media/system-map.svg)
-
-[Read the architecture and complete public kit inventory](docs/ARCHITECTURE.md).
-
-## Codespaces
-
-[Open the kit in a Codespace](https://codespaces.new/adventurewave-labs/turbo-rig)
-and wait for `SELFTEST PASS`. To work across a cockpit and a rigplane, open two
-workspaces and point both at the same private handoff ledger. Push the project
-branch from the cockpit, then claim its handoff and continue on the rigplane.
-
-![A cockpit ships a Git branch and handoff, a rigplane claims it, and a human receives the resulting pull request.](docs/media/codespaces-handoff.svg)
-
-See the [Codespaces guide](docs/CODESPACES.md), the [recorded two-Codespace demo](docs/media/codespaces-demo.gif), and the [handoff runbook](runbooks/handoff.md).
-Use your own private Git repo for handoff notes and bring GitHub permissions for
-the project and ledger.
-
-## Distribution
+### Distribution
 
 | Channel | Public reference |
 | --- | --- |
@@ -82,16 +125,9 @@ Feature installs the pinned v0.6.0 kit by default.
 }
 ```
 
-## Reference
-
-- [Cross-family review](runbooks/cross-review.md) covers reviewer selection, deterministic checks, and verdicts.
-- [Remote execution](runbooks/remote-execution.md) covers disposable execution environments.
-- [Handoff](runbooks/handoff.md) covers shipping, claiming, and archiving tasks.
-- [Post-merge QA](runbooks/qa-handoff.md) covers reports and live checks.
-
-The kit includes scripts, documentation, and empty state templates. Keep your
-credentials and private project state in your own environment. Report a public
-beta issue in [GitHub Issues](https://github.com/adventurewave-labs/turbo-rig/issues/new)
+Report a public beta issue in [GitHub Issues](https://github.com/adventurewave-labs/turbo-rig/issues/new)
 with a minimal example and scrubbed logs.
 
+[Full system map](docs/media/system-map.svg) ·
+[Kit inventory](docs/ARCHITECTURE.md#public-kit-inventory) ·
 [MIT license](LICENSE)
