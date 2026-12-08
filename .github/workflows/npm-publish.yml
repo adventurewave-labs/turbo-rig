@@ -1,0 +1,56 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'adventurewave-labs/turbo-rig' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify the kit version and pack the launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          [[ "$(cat KIT-VERSION)" == "$tag" ]]
+          git merge-base --is-ancestor "refs/tags/$tag" HEAD
+          git show "refs/tags/$tag:install.sh" | cmp - install.sh
+
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/turbo-rig-pack.json"
+          jq -e '.[0].files | map(.path) | sort == ["LICENSE", "README.md", "bin/turbo-rig.js", "install.sh", "package.json"]' \
+            "$RUNNER_TEMP/turbo-rig-pack.json"
+
+          archive="$RUNNER_TEMP/turbo-rig-$version.tgz"
+          scratch="$(mktemp -d "$RUNNER_TEMP/turbo-rig-smoke.XXXXXX")"
+          cd "$scratch"
+          printf '%s\n' '{"private":true}' > package.json
+          npm install --ignore-scripts --no-audit --no-fund "$archive"
+          [[ "$(./node_modules/.bin/turbo-rig --version)" == "$version" ]]
+          ./node_modules/.bin/turbo-rig --selftest
+          ./node_modules/.bin/turbo-rig --check
+
+          printf 'NPM_ARCHIVE=%s\n' "$archive" >> "$GITHUB_ENV"
+      - name: Publish the verified tarball with npm trusted publishing
+        run: npm publish "$NPM_ARCHIVE" --access public --tag latest --ignore-scripts

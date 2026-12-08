@@ -7,6 +7,20 @@ Bring credentials for the harnesses you use.
 
 ## 1. Install the pinned kit
 
+### Run the npm launcher
+
+```bash
+npx --yes turbo-rig@0.6.0 --check
+npx --yes turbo-rig@0.6.0 install
+```
+
+The [npm launcher](https://www.npmjs.com/package/turbo-rig/v/0.6.0) pins the
+GitHub release. `--check` checks prerequisites and release availability.
+The install command verifies the archive's SHA-256, then installs and
+bootstraps the kit.
+
+### Inspect the shell installer first
+
 Download and inspect the installer before running it. It downloads the tagged
 archive, checks the published SHA-256, and installs into `~/turbo-rig`.
 Bootstrap installs missing Claude Code and Codex CLIs and creates the Rig config

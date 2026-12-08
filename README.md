@@ -121,6 +121,21 @@ For a local install, use macOS or Linux with Git, Bash, Python 3, Node.js with
 npm, curl, tar, and a SHA-256 tool. Add GitHub CLI for PR operations and bring
 your own builder and reviewer accounts.
 
+### Install with npm
+
+```bash
+npx --yes turbo-rig@0.6.0 --check
+npx --yes turbo-rig@0.6.0 install
+```
+
+The [npm package](https://www.npmjs.com/package/turbo-rig/v/0.6.0) runs the
+installer for GitHub release v0.6.0. `--check` verifies prerequisites and
+release availability. `install` downloads the archive, verifies its SHA-256,
+and sets up the kit in `~/turbo-rig`. Use `RIG_HOME=/path/to/rig` on the
+install command to choose a fresh directory if you already have a kit.
+
+### Inspect the installer before running it
+
 ```bash
 rig_installer="$(mktemp)"
 curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.0/install.sh -o "$rig_installer"
@@ -138,6 +153,7 @@ authenticate a reviewer, create a worktree, and run your first gate.
 
 | Channel | Public reference |
 | --- | --- |
+| npm | [turbo-rig@0.6.0](https://www.npmjs.com/package/turbo-rig/v/0.6.0) |
 | Release archive | [Turbo Rig v0.6.0 and SHA-256 checksum](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.0) |
 | Docker image | `ghcr.io/adventurewave-labs/turbo-rig-public:0.6.0` |
 | Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.1` |
