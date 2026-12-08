@@ -1,0 +1,23 @@
+{
+  "name": "turbo-rig",
+  "version": "0.6.0",
+  "description": "DevOps kit for AI coding agents with independent review, handoffs, and post-merge QA.",
+  "license": "MIT",
+  "homepage": "https://www.turbo-rig.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adventurewave-labs/turbo-rig.git"
+  },
+  "bugs": "https://github.com/adventurewave-labs/turbo-rig/issues",
+  "bin": {
+    "turbo-rig": "bin/turbo-rig.js"
+  },
+  "files": [
+    "bin/turbo-rig.js",
+    "install.sh"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
