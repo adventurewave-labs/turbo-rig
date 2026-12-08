@@ -249,7 +249,7 @@ selftest() {
   rm -f "$fx"
   # build_table_rows on a throwaway repo (no gh, no network)
   local t; t="$(mktemp -d)"
-  ( cd "$t" && git init -q . && git commit -qm "zero" --allow-empty && git commit -qm "one" --allow-empty && git commit -qm "two (#383)" --allow-empty ) >/dev/null 2>&1
+  ( cd "$t" && git init -q . && git config user.name "QA fixture" && git config user.email qa@example.invalid && git commit -qm "zero" --allow-empty && git commit -qm "one" --allow-empty && git commit -qm "two (#383)" --allow-empty ) >/dev/null 2>&1
   REPO_PATH="$t"; RANGE="HEAD~2..HEAD"
   local rows; rows="$(build_table_rows)"
   grep -qF '#383' <<<"$rows" || { echo "build table keeps subject: $rows"; fails=1; }
@@ -262,7 +262,7 @@ selftest() {
   printf '{"total":5}' > "$srv/a.json"; printf 'hello' > "$srv/b.json"
   { printf 'QA_PATHS=()\nQA_API=(\n  "GET /a.json|total=5"\n  "GET /b.json|absent=nope"\n  "auth:GET /a.json|status=200"\n  "GET|status=200"\n)\nQA_LABELS_PRESENT=()\nQA_LABELS_ABSENT=()\nQA_TICKETS=()\n'; } > "$fx"
   t2="$(mktemp -d)"
-  ( cd "$t2" && git init -q . && git commit -qm z --allow-empty && git commit -qm y --allow-empty ) >/dev/null 2>&1
+  ( cd "$t2" && git init -q . && git config user.name "QA fixture" && git config user.email qa@example.invalid && git commit -qm z --allow-empty && git commit -qm y --allow-empty ) >/dev/null 2>&1
   port="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')"
   python3 -m http.server "$port" --bind 127.0.0.1 --directory "$srv" >/dev/null 2>"$srv/requests.log" & pid=$!
   out="$(mktemp)"

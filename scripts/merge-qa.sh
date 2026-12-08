@@ -989,7 +989,7 @@ GH_APP
   mkdir -p "$t/targeted-cli/scripts"
   cp "${BASH_SOURCE[0]}" "${BASH_SOURCE[0]%/*}/rig-log.sh" "$t/targeted-cli/scripts/"
   : > "$t/targeted-cli/repos.txt"
-  PATH="$t/app-bin:$PATH" RIG_STATE_DIR="$t" bash "$t/targeted-cli/scripts/merge-qa.sh" \
+  PATH="$t/app-bin:$PATH" RIG_STATE_DIR="$t" RIG_LOG="$t/targeted-cli/rig-log.jsonl" bash "$t/targeted-cli/scripts/merge-qa.sh" \
     --repo test/pilot --pr 999 2>/dev/null || failed_pr_rc=$?
   [[ "$failed_pr_rc" == 2 ]] || { echo "unavailable targeted PR did not return 2"; fails=1; }
   PATH="$t/app-bin:$PATH" PR=3 process_repo test/pilot

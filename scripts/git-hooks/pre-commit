@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# git-deletion-guard — the fix-kit pattern applied to the rig's two 2026 deletion near-misses
-# (project-index.md lost to a Finder deletion + blanket add -A; see memory/gotchas.md).
+# List staged deletions so the operator can check them before committing.
 # WARN-ONLY and fail-open: never blocks a commit; makes staged deletions loud instead of silent.
 names=$(git diff --cached --name-only --diff-filter=D 2>/dev/null)
 if [ -n "$names" ]; then
   echo "⚠️  RIG GUARD — staged DELETIONS:" >&2
-  printf '    D %s\n' $names >&2
+  while IFS= read -r name; do printf '    D %s\n' "$name" >&2; done <<< "$names"
   echo "    intentional? commit again to proceed · accidental? git restore --staged <path>" >&2
 fi
 exit 0

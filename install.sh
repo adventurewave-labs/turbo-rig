@@ -7,7 +7,7 @@
 #
 # Defaults: RIG_VERSION=latest, RIG_HOME=~/turbo-rig.
 # Set GITHUB_TOKEN only when an authenticated API request is needed.
-# A nonempty target is refused unless RIG_INSTALL_FORCE=1 is set.
+# Set RIG_INSTALL_FORCE=1 to replace an existing Turbo Rig install.
 # Git, Bash, Python 3, Node.js (with npm), curl, tar and a SHA-256 tool are required.
 set -uo pipefail
 
@@ -75,6 +75,9 @@ if [[ "$MODE" == "selftest" ]]; then
   out="$(env RIG_HOME="$T/rig/home" HOME="$(cd -P "$T/rig/home" && pwd -P)/" RIG_INSTALL_FORCE=1 bash "$SELF" 2>&1)"; [[ $? -eq 1 && "$out" == *pathological* ]] || { echo "FAIL: trailing-slash HOME not canonicalized — would delete home"; rc=1; }
   # an ancestor of HOME (its parent) is refused even though it is 2+ levels deep
   out="$(env RIG_HOME="$T/rig" HOME="$T/rig/home" RIG_INSTALL_FORCE=1 bash "$SELF" 2>&1)"; [[ $? -eq 1 && "$out" == *ancestor* ]] || { echo "FAIL: ancestor-of-HOME not refused"; rc=1; }
+  out="$(env RIG_HOME="$T/rig" HOME="$T/h" RIG_INSTALL_FORCE=1 bash "$SELF" 2>&1)"; [[ $? -eq 1 && "$out" == *"existing Turbo Rig install"* ]] || { echo "FAIL: forced replacement of unrelated directory was accepted"; rc=1; }
+  mkdir -p "$T/rig/scripts" "$T/rig2/scripts"
+  touch "$T/rig/scripts/bootstrap.sh" "$T/rig2/scripts/bootstrap.sh"
   out="$(env RIG_HOME="$T/rig" HOME="$T/h" RIG_INSTALL_FORCE=1 bash "$SELF" 2>&1)"; [[ $? -eq 1 && "$out" == *"network refused"* ]] || { echo "FAIL: 2-level force target did not pass the guard (got: $out)"; rc=1; }
   # trailing-slash spelling of the same force target must normalize cleanly
   # and reach the same network refusal — never stage inside the target
@@ -114,6 +117,7 @@ if [[ -d "$RIG_HOME" ]] && [[ -n "$(ls -A "$RIG_HOME" 2>/dev/null)" ]]; then
   [[ "$HOME_PHYS" != "$RIG_PHYS"/* ]] || die "refusing to replace an ancestor of HOME: $RIG_PHYS"
   # depth check (glob-free): a replaceable target sits ≥2 levels under /
   [[ "${RIG_PHYS#/}" == */* ]] || die "refusing top-level path: $RIG_PHYS — pick a dedicated child directory"
+  [[ -f "$RIG_PHYS/scripts/bootstrap.sh" ]] || die "refusing to replace $RIG_HOME without an existing Turbo Rig install"
   FORCE_DELETE=1
   say "RIG_INSTALL_FORCE=1 — $RIG_PHYS will be replaced AFTER the new release verifies"
 fi

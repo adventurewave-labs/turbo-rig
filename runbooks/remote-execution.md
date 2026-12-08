@@ -20,7 +20,7 @@ Install DevPod on your workstation and configure SSH access to your execution se
 # one-time: register the VPS as a provider target
 devpod provider add ssh --hostname <vps-host> --user <user>
 
-# create a workspace from the turbo-flow devcontainer
+# create a workspace from the turbo-rig devcontainer
 devpod up <workspace-name> --devcontainer-path .devcontainer/devcontainer.json \
   --repo https://github.com/<you>/<your-project>
 

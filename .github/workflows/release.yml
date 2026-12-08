@@ -58,3 +58,11 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/feature.yml
+
+  docker:
+    needs: tarball
+    if: github.repository == 'adventurewave-labs/turbo-rig'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml

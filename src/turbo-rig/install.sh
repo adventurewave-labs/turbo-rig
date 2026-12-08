@@ -5,8 +5,8 @@
 # USER's spine (not root's) via bootstrap --wire, per the feature contract
 # (_REMOTE_USER / _REMOTE_USER_HOME provided by the spec).
 #
-# Private beta: release assets need GITHUB_TOKEN at build time (set it as a
-# build secret or container env). After go-public, no token required.
+# Public release assets work anonymously. Private release verification can
+# supply GITHUB_TOKEN at build time.
 #-----------------------------------------------------------------------------
 set -euo pipefail
 
