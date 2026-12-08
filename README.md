@@ -1,4 +1,4 @@
-# Turbo Rig
+# ![Turbo Rig](docs/media/readme-header.svg)
 
 **Public beta · v0.6.0 · MIT**
 
@@ -43,6 +43,12 @@ to a reviewer and run your first gate.
    receipt for the current head.
 4. A human reviews and merges the PR. Run [post-merge QA](runbooks/qa-handoff.md)
    using the project's checks.
+
+## System map
+
+[![Turbo Rig system map covering installation, build, review, Git handoff, human merge, QA, and state.](docs/media/system-map.svg)](docs/media/system-map.svg)
+
+[Read the architecture and complete public kit inventory](docs/ARCHITECTURE.md).
 
 ## Codespaces
 

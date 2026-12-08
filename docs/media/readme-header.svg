@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 338" role="img" aria-labelledby="rig-header-title rig-header-desc">
+  <title id="rig-header-title">Turbo Rig</title>
+  <desc id="rig-header-desc">An isolated Git change travels through an independent review gate to a human merge decision.</desc>
+  <defs>
+    <linearGradient id="rig-header-bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#111c2c"/>
+      <stop offset="1" stop-color="#172c42"/>
+    </linearGradient>
+    <pattern id="rig-header-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#809db7" stroke-opacity=".13"/>
+    </pattern>
+    <clipPath id="rig-header-clip"><rect width="960" height="338" rx="24"/></clipPath>
+  </defs>
+  <style>
+    .heading {font:750 80px system-ui,sans-serif;letter-spacing:-4px}
+    .copy {font:19px system-ui,sans-serif}
+    .meta {font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.5px}
+    .node {font:650 17px system-ui,sans-serif}
+    @media (prefers-reduced-motion:no-preference) {
+      .signal {animation:rig-header-flow 4.4s ease-out 1 both}
+      .review-frame {animation:rig-header-focus 1s 1.35s ease-out 1}
+    }
+    @keyframes rig-header-flow {
+      0% {stroke-dashoffset:1;opacity:0}
+      8% {opacity:1}
+      86% {stroke-dashoffset:0;opacity:1}
+      100% {stroke-dashoffset:0;opacity:.44}
+    }
+    @keyframes rig-header-focus { 0%,100% {stroke-width:1.5} 45% {stroke-width:3} }
+  </style>
+  <rect x=".5" y=".5" width="959" height="337" rx="24" fill="url(#rig-header-bg)" stroke="#365069"/>
+  <rect x="484" width="476" height="338" fill="url(#rig-header-grid)" clip-path="url(#rig-header-clip)"/>
+  <path d="M485 36V302" stroke="#557087" opacity=".52"/>
+  <rect x="44" y="45" width="183" height="30" rx="5" fill="#f0b85b"/>
+  <text x="58" y="65" class="meta" fill="#1c2837">OPEN SOURCE BETA</text>
+  <text x="42" y="167" class="heading" fill="#fff9e8">Turbo Rig</text>
+  <text x="47" y="213" class="copy" fill="#dfebf4">Development workflow for AI coding agents</text>
+  <text x="47" y="265" class="meta" fill="#8bd9c4">AGENTS BUILD. HUMANS MERGE.</text>
+  <path d="M585 96H622Q634 96 634 108V157Q634 169 646 169H705Q717 169 717 181V233Q717 245 729 245H855" fill="none" stroke="#71879c" stroke-width="2" stroke-linejoin="round"/>
+  <path class="signal" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M585 96H622Q634 96 634 108V157Q634 169 646 169H705Q717 169 717 181V233Q717 245 729 245H855" fill="none" stroke="#f0b85b" stroke-width="3" stroke-linecap="round" opacity="0"/>
+  <rect x="516" y="63" width="144" height="65" rx="9" fill="#1c3248" stroke="#647e95"/>
+  <rect x="624" y="139" width="168" height="65" rx="9" fill="#203d4c" stroke="#8bd9c4" stroke-width="1.5" class="review-frame"/>
+  <rect x="749" y="214" width="154" height="65" rx="9" fill="#1c3248" stroke="#647e95"/>
+  <text x="532" y="90" class="node" fill="#fff9e8">Build</text>
+  <text x="532" y="112" class="meta" fill="#c0cddd">WORKTREE</text>
+  <text x="640" y="166" class="node" fill="#fff9e8">Review</text>
+  <text x="640" y="188" class="meta" fill="#8bd9c4">INDEPENDENT</text>
+  <text x="765" y="241" class="node" fill="#fff9e8">Merge</text>
+  <text x="765" y="263" class="meta" fill="#f0b85b">HUMAN</text>
+</svg>
