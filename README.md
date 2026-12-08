@@ -11,6 +11,10 @@ workflow from your laptop, a Codespace, or your own Linux VPS.
 [Quickstart](docs/QUICKSTART.md) · [Watch the two-Codespace demo](#see-the-handoff-in-action) ·
 [Turbo Rig website](https://www.turbo-rig.com/)
 
+## System map
+
+[![Turbo Rig architecture showing cockpit and Rigplane handoffs, Slack collaboration, review and human merge, post-merge QA, project memory, and backups.](docs/media/posting/turbo-rig-architecture.png)](docs/media/posting/turbo-rig-architecture.png)
+
 ## From task to verified change
 
 [![Project rules, a team roster, and shared evidence support the specify, build, review, merge, and verify workflow.](docs/media/walkthrough-workflow.svg)](docs/media/walkthrough-workflow.svg)
