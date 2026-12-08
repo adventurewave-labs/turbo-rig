@@ -16,3 +16,51 @@ store.
 
 Codespaces are disposable. Push work on your feature branch before deleting the
 Codespace. The local gate log is ephemeral. A PR receipt remains in GitHub.
+
+
+## Use two Codespaces
+
+Open two workspaces with the kit installed. Use the cockpit to prepare work and
+the rigplane to continue it. Clone the same private ledger repository in both
+workspaces. The ledger needs a writable `main` branch. Each space also needs
+access to the project repository.
+
+On the cockpit, create a worktree in your project and push the committed work.
+
+```bash
+rig=/workspaces/turbo-rig
+ledger="$HOME/rig-handoff-ledger"
+cd /path/to/project
+worktree="$(bash "$rig/scripts/wt.sh" first-handoff main)"
+cd "$worktree"
+# Commit your changes here before pushing the branch.
+git push -u origin first-handoff
+bundle="$(bash "$rig/scripts/handoff.sh" out first-handoff --rig "$ledger" \
+  --task "Review the changes on first-handoff")"
+printf '%s\n' "$bundle"
+```
+
+Take that bundle name to the rigplane. Set `rig` and `ledger` to their local
+paths, then claim the handoff and switch to the pushed branch.
+
+```bash
+bash "$rig/scripts/handoff.sh" claim "$bundle" --rig "$ledger" --plane rigplane --push
+cd /path/to/project
+git fetch origin
+git switch --track origin/first-handoff
+bash "$rig/scripts/review.sh" --base main --builder-family openai --reviewer claude
+```
+
+After independent approval, push any fixes and open your PR. Close the ledger
+entry using the PR number. A human reviews the PR and decides when to merge.
+
+```bash
+git push
+gh pr create --base main --fill
+bash "$rig/scripts/handoff.sh" done "$bundle" --rig "$ledger" --plane rigplane \
+  --note "PR ready for human review" --push
+```
+
+The [recorded demo](media/codespaces-demo.gif) uses the deterministic lane in
+two disposable Codespaces. In a project using model review, sign in to an
+independent reviewer on the rigplane and follow the gate command above.
