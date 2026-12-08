@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1510" role="img" aria-labelledby="rig-map-title rig-map-desc">
+  <title id="rig-map-title">Turbo Rig public kit system map</title>
+  <desc id="rig-map-desc">Install paths feed shared configuration, then work flows through isolated build, independent review, human merge, QA and memory, with optional execution workspaces and private Git handoffs.</desc>
+  <defs>
+    <marker id="rig-map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#65839a" stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text {fill:#eaf0f6;font-family:system-ui,sans-serif}
+    .title {font-size:49px;font-weight:760;letter-spacing:-2px}
+    .section {font-size:27px;font-weight:720;letter-spacing:-.5px}
+    .name {font-size:18px;font-weight:700}
+    .detail,.small {font-size:15px;fill:#c4d3e1}
+    .label {font:650 14px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#f0b85b}
+    .panel {fill:#142539;stroke:#355069}
+    .card {fill:#1c334a;stroke:#46617b}
+    .focus {fill:#233c48;stroke:#8bd9c4;stroke-width:1.4}
+    .caution {fill:#3b2b32;stroke:#b97a78}
+    .edge,.optional {fill:none;stroke:#65839a;stroke-width:1.8}
+    .optional {stroke-dasharray:5 4}
+    .flow-note {font-size:14px;fill:#9fdccd}
+  </style>
+  <rect x=".5" y=".5" width="1119" height="1509" rx="24" fill="#101c2c" stroke="#365069"/>
+  <text x="48" y="61" class="title">Turbo Rig system map</text>
+  <text x="48" y="93" class="small">Public kit · execution environments · Git and GitHub · state you own</text>
+  <text x="48" y="118" class="label">SOLID ARROWS: MAIN FLOW    /    DASHED ARROWS: OPTIONAL OR FEEDBACK</text>
+  <rect x="24" y="146" width="1072" height="265" rx="18" class="panel"/>
+  <text x="48" y="191" class="section">Install and configure</text>
+  <text x="48" y="218" class="small">The public GitHub repository is the release source.</text>
+  <path d="M172 326V350H544V367" class="edge"/>
+  <path d="M428 326V350" class="edge"/>
+  <path d="M684 326V350H544" class="edge"/>
+  <path d="M940 326V350H684" class="edge"/>
+  <rect x="48" y="224" width="248" height="103" rx="8" class="card"/>
+  <text x="63" y="251" class="name">Release tarball</text>
+  <text x="63" y="278" class="detail">install.sh verifies SHA-256</text>
+  <text x="63" y="299" class="detail">macOS or Linux</text>
+  <rect x="304" y="224" width="248" height="103" rx="8" class="card"/>
+  <text x="319" y="251" class="name">Docker image</text>
+  <text x="319" y="278" class="detail">Linux execution container</text>
+  <text x="319" y="299" class="detail">Git, Node, Python and CLIs</text>
+  <rect x="560" y="224" width="248" height="103" rx="8" class="card"/>
+  <text x="575" y="251" class="name">Dev Container Feature</text>
+  <text x="575" y="278" class="detail">Installs the pinned archive</text>
+  <text x="575" y="299" class="detail">Wires the container user</text>
+  <rect x="816" y="224" width="248" height="103" rx="8" class="card"/>
+  <text x="831" y="251" class="name">Codespaces checkout</text>
+  <text x="831" y="278" class="detail">Dev Container + post-create</text>
+  <text x="831" y="299" class="detail">Bootstrap, wire, self-test</text>
+  <text x="48" y="389" class="flow-note">Bootstrap installs missing CLIs. Optional wiring points harnesses to AGENTS.md.</text>
+  <rect x="24" y="429" width="1072" height="369" rx="18" class="panel"/>
+  <text x="48" y="474" class="section">Govern every change</text>
+  <text x="48" y="501" class="small">Spec and UAT templates define the outcome. The roster names the builder, reviewer and reserve.</text>
+  <path d="M296 577H304" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M552 577H560" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M808 577H816" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <rect x="48" y="522" width="248" height="124" rx="8" class="card"/>
+  <text x="63" y="549" class="name">Specify</text>
+  <text x="63" y="576" class="detail">Define acceptance criteria</text>
+  <text x="63" y="597" class="detail">Read the constitution</text>
+  <rect x="304" y="522" width="248" height="124" rx="8" class="card"/>
+  <text x="319" y="549" class="name">Build</text>
+  <text x="319" y="576" class="detail">Isolated Git worktree</text>
+  <text x="319" y="597" class="detail">Branch, implement, test, commit</text>
+  <rect x="560" y="522" width="248" height="124" rx="8" class="focus"/>
+  <text x="575" y="549" class="name">Gate</text>
+  <text x="575" y="576" class="detail">Run project checks first</text>
+  <text x="575" y="597" class="detail">Send the diff to a reviewer</text>
+  <rect x="816" y="522" width="248" height="124" rx="8" class="card"/>
+  <text x="831" y="549" class="name">Open or update PR</text>
+  <text x="831" y="576" class="detail">Pin the approved head</text>
+  <text x="831" y="597" class="detail">Record the verdict and checks</text>
+  <path d="M656 646V657H172V674" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <path d="M708 646V674" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M940 646V674" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M48 721H44Q36 721 36 713V516Q36 508 44 508H420Q428 508 428 516V522" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <rect x="48" y="674" width="248" height="101" rx="8" class="caution"/>
+  <text x="63" y="701" class="name">Revise and rerun</text>
+  <text x="63" y="728" class="detail">Failed, missing or unclear</text>
+  <text x="63" y="749" class="detail">verdict blocks the gate</text>
+  <rect x="304" y="674" width="248" height="101" rx="8" class="card"/>
+  <text x="319" y="701" class="name">Reviewer selection</text>
+  <text x="319" y="728" class="detail">Different model family</text>
+  <text x="319" y="749" class="detail">Claude, Codex or custom lane</text>
+  <rect x="560" y="674" width="248" height="101" rx="8" class="card"/>
+  <text x="575" y="701" class="name">Deterministic lane</text>
+  <text x="575" y="728" class="detail">Explicitly opted in</text>
+  <text x="575" y="749" class="detail">Trusted checks and guard paths</text>
+  <rect x="816" y="674" width="248" height="101" rx="8" class="card"/>
+  <text x="831" y="701" class="name">Human merge</text>
+  <text x="831" y="728" class="detail">Inspect PR and current receipt</text>
+  <text x="831" y="749" class="detail">Humans decide when to merge</text>
+  <rect x="24" y="816" width="1072" height="327" rx="18" class="panel"/>
+  <text x="48" y="861" class="section">Move work between environments</text>
+  <text x="48" y="888" class="small">A cockpit can be a laptop or Codespace. Keep project commits and handoffs in repositories you control.</text>
+  <path d="M292 970H330Q342 970 342 958V946Q342 934 354 934H376" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M292 1030H330Q342 1030 342 1042V1054Q342 1066 354 1066H376" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <path d="M744 934H766Q778 934 778 946V958Q778 970 790 970H816" class="edge" marker-end="url(#rig-map-arrow)"/>
+  <path d="M744 1066H766Q778 1066 778 1054V1042Q778 1030 790 1030H816" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <rect x="48" y="930" width="244" height="140" rx="8" class="card"/>
+  <text x="63" y="957" class="name">Cockpit</text>
+  <text x="63" y="984" class="detail">Choose and prepare work</text>
+  <text x="63" y="1005" class="detail">Push the project work branch</text>
+  <text x="63" y="1026" class="detail">Ship the handoff when needed</text>
+  <rect x="376" y="895" width="368" height="85" rx="8" class="card"/>
+  <text x="391" y="922" class="name">GitHub project repository</text>
+  <text x="391" y="949" class="detail">Shares the branch, commits and PR receipt</text>
+  <rect x="376" y="1026" width="368" height="86" rx="8" class="card"/>
+  <text x="391" y="1053" class="name">Private Git handoff ledger</text>
+  <text x="391" y="1080" class="detail">out → claim → heartbeat → done</text>
+  <rect x="816" y="930" width="248" height="140" rx="8" class="card"/>
+  <text x="831" y="957" class="name">Execution plane</text>
+  <text x="831" y="984" class="detail">Codespace or remote Linux</text>
+  <text x="831" y="1005" class="detail">Claims work and reports results</text>
+  <text x="831" y="1026" class="detail">Copy selected outputs back</text>
+  <text x="48" y="1123" class="flow-note">Remote options: Codespaces, Cloud Shell, InstaBox, or a separate DevPod/VPS setup.</text>
+  <rect x="24" y="1161" width="1072" height="300" rx="18" class="panel"/>
+  <text x="48" y="1206" class="section">Verify, retain evidence and protect private state</text>
+  <text x="48" y="1233" class="small">A merge starts the post-merge checks. The next change can reuse the lessons.</text>
+  <path d="M296 1325H304" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <path d="M552 1325H560" class="optional" marker-end="url(#rig-map-arrow)"/>
+  <rect x="48" y="1259" width="248" height="145" rx="8" class="card"/>
+  <text x="63" y="1286" class="name">Merge QA</text>
+  <text x="63" y="1313" class="detail">Collect merge and gate records</text>
+  <text x="63" y="1334" class="detail">Run configured live checks</text>
+  <text x="63" y="1355" class="detail">Generate a QA report</text>
+  <rect x="304" y="1259" width="248" height="145" rx="8" class="card"/>
+  <text x="319" y="1286" class="name">Evidence</text>
+  <text x="319" y="1313" class="detail">Gate and outcome JSONL</text>
+  <text x="319" y="1334" class="detail">PR receipts and QA reports</text>
+  <text x="319" y="1355" class="detail">Keep as project records</text>
+  <rect x="560" y="1259" width="248" height="145" rx="8" class="card"/>
+  <text x="575" y="1286" class="name">Project memory</text>
+  <text x="575" y="1313" class="detail">Capture reusable facts</text>
+  <text x="575" y="1334" class="detail">Keep specs and UAT evidence</text>
+  <text x="575" y="1355" class="detail">Feed the next work cycle</text>
+  <rect x="816" y="1259" width="248" height="145" rx="8" class="card"/>
+  <text x="831" y="1286" class="name">Credentials</text>
+  <text x="831" y="1313" class="detail">OS secret backend or</text>
+  <text x="831" y="1334" class="detail">execution-plane secrets</text>
+  <text x="831" y="1355" class="detail">Keep credentials outside Git</text>
+  <text x="48" y="1437" class="flow-note">The kit ships templates. Repository lists, memory, ledgers, QA state and credentials belong to the operator.</text>
+  <text x="48" y="1490" class="label">TURBO RIG  /  PUBLIC KIT</text>
+</svg>
