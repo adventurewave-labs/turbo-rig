@@ -47,8 +47,20 @@ jobs:
         run: |
           set -euo pipefail
           archive="turbo-rig-$GITHUB_REF_NAME.tar.gz"
+          version="${GITHUB_REF_NAME#v}"
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            printf 'See the [Quickstart](https://github.com/%s/blob/%s/docs/QUICKSTART.md).\n\n' \
+              "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            printf '%s\n' '## Install with npm' '' \
+              'Run these commands once the matching version is available on npm.' '' \
+              '```bash' \
+              "npx --yes turbo-rig@$version --check" \
+              "npx --yes turbo-rig@$version install" \
+              '```'
+          } > "$notes"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes "See the [Quickstart](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/QUICKSTART.md)." \
+            --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes-file "$notes" \
             "$archive" "$archive.sha256"
 
   feature:
