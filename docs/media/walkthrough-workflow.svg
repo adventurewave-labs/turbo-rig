@@ -42,7 +42,7 @@
   <text x="84" y="37" class="brand" fill="#fff6e5" text-anchor="start">TURBO RIG</text>
   <text x="1156" y="37" class="eyebrow" fill="#8cddc4" text-anchor="end">THE WORKFLOW</text>
   <text x="44" y="135" class="title" fill="#fff6e5" text-anchor="start">From task to verified change</text>
-  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Give agents a workflow your team can inspect from spec through deployment.</text>
+  <text x="46" y="178" class="sub" fill="#bfcedb" text-anchor="start">Give agents a workflow your team can inspect from spec through post-merge QA.</text>
   <path class="edge" d="M216 356V379M600 356V379M984 356V379M150 379H1050" />
   <path class="edge" d="M150 379V402" marker-end="url(#arrow)"/>
   <path class="signal" d="M150 379V402" pathLength="1" stroke="#8cddc4" style="--delay:0.30s"/>

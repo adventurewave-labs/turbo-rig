@@ -20,8 +20,8 @@ credentials, execution environment, and operational state.
    Deterministic checks run first and can block the change. The standard lane
    uses an authenticated reviewer from a different model family. Supported native
    lanes are Claude Code and Codex, with a custom reviewer option. A project that
-   opts into the deterministic-only lane must declare guard paths. The lane can
-   approve only when the guarded files are unchanged and all declared checks
+   opts into the deterministic-only lane must declare guard paths. The gate
+   always guards `AGENTS.md`. The lane can approve only when the guarded files are unchanged and all declared checks
    ran and passed, with at least one passing check. Failed checks,
    missing verdicts, and ambiguous verdicts fail closed. Fix the findings and
    rerun the gate on the changed head.

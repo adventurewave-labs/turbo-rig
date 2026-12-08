@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
   <title id="title">Start in the cockpit. Run on Rigplane.</title>
-  <desc id="desc">A laptop or Codespace cockpit pushes project commits to Git. The handoff ledger is a separate private Git repository. The cockpit ships a task, the worker claims it, sends heartbeats and reports completion. Rigplane is a persistent VPS that can be reached through DevPod and SSH. A Codespace, Cloud Shell or InstaBox can be used as a temporary execution plane. Return selected results and open the PR.</desc>
+  <desc id="desc">A laptop or Codespace cockpit pushes project commits to Git. The handoff ledger is a separate private Git repository. The cockpit ships a task, the worker claims it, sends heartbeats and reports completion. Rigplane is a persistent VPS that can be reached through DevPod or an SSH shell. A Codespace, Cloud Shell or InstaBox can be used as a temporary execution plane. Return selected results and open the PR.</desc>
   <defs>
     <linearGradient id="ink" x2="1" y2="1">
       <stop stop-color="#111d2d"/>
