@@ -2,8 +2,23 @@
 
 ## Set up the builder and reviewer
 
-[Open Turbo Rig in Codespaces](https://codespaces.new/adventurewave-labs/turbo-rig)
-and wait for `SELFTEST PASS` in the setup log. Startup installs the agent CLIs
+[Open the Codespaces creation options](https://codespaces.new/adventurewave-labs/turbo-rig)
+and choose **Turbo Rig — Codex workspace-write** under **Dev container
+configuration**. You can also launch that configuration from a machine signed
+in to GitHub CLI.
+
+```bash
+gh codespace create --repo adventurewave-labs/turbo-rig --branch main \
+  --devcontainer-path .devcontainer/codex-workspace/devcontainer.json --web
+```
+
+This configuration relaxes the development container's outer seccomp and
+AppArmor profiles so Codex can create its own bubblewrap sandbox. Use it for
+a dedicated development Codespace and run Codex with `workspace-write`.
+The standard **Turbo Rig — execution plane** configuration retains the
+default container profiles. It can run the Claude gate and handoff scripts.
+
+Wait for `SELFTEST PASS` in the setup log. Startup installs the agent CLIs
 and configures the Rig instructions. The offline self-test verifies the gate
 with fixtures. Live review needs a signed-in reviewer.
 
@@ -32,6 +47,16 @@ bash "$rig/scripts/review.sh" --selftest
 If Codex reports that the gate is missing, verify the path with the self-test
 above and start a new Codex session in the project worktree. Run the gate
 explicitly from your terminal when the change is ready for review.
+
+Check that the Codex sandbox can start from the kit terminal.
+
+```bash
+codex sandbox -c 'sandbox_mode="workspace-write"' -- /usr/bin/true
+```
+
+The command succeeds silently. If it reports that bubblewrap lacks
+permission to create a namespace, create a new Codespace with the
+**Turbo Rig — Codex workspace-write** configuration.
 
 ## Gate a change before opening a PR
 
@@ -81,11 +106,12 @@ is deleted.
 
 ### Launch the second Codespace
 
-Keep the first Codespace as the cockpit. Go back to the kit repository and
-choose **Code → Codespaces → Create codespace** to start a second Codespace as
-the rigplane. Wait for `SELFTEST PASS` there, then repeat the sign-in steps in
-the new terminal. This example uses Codex for any remaining edits and Claude
-Code for review on the rigplane.
+Keep the first Codespace as the cockpit. Go back to the
+[Codespaces creation options](https://codespaces.new/adventurewave-labs/turbo-rig)
+to start a second Codespace as the rigplane. Select **Turbo Rig — Codex
+workspace-write** if Codex will make edits there, or **Turbo Rig — execution
+plane** if it will only run the Claude gate and handoff scripts. Wait for
+`SELFTEST PASS` there, then sign in to the tools you will use.
 
 Use a project repository with a `main` branch and a separate **private** GitHub
 repository initialized with a writable `main` branch for handoffs. Set up
