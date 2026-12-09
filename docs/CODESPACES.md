@@ -12,11 +12,11 @@ gh codespace create --repo adventurewave-labs/turbo-rig --branch main \
   --devcontainer-path .devcontainer/codex-workspace/devcontainer.json --web
 ```
 
-This configuration relaxes the development container's outer seccomp and
-AppArmor profiles so Codex can create its own bubblewrap sandbox. Use it for
-a dedicated development Codespace and run Codex with `workspace-write`.
-The standard **Turbo Rig — execution plane** configuration retains the
-default container profiles. It can run the Claude gate and handoff scripts.
+This configuration disables the outer Docker seccomp and AppArmor profiles
+so Codex can create its own bubblewrap sandbox. Use it in a dedicated
+Codespace for a repository you trust and launch Codex with `workspace-write`.
+The standard **Turbo Rig — execution plane** configuration uses the default
+container profiles and supports the Claude gate and handoff scripts.
 
 Wait for `SELFTEST PASS` in the setup log. Startup installs the agent CLIs
 and configures the Rig instructions. The offline self-test verifies the gate
