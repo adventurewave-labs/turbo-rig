@@ -6,3 +6,7 @@ sessions
 memory
 qa
 handoffs
+
+# Match the kit archive exclusions for release-only verifier files.
+.gitattributes
+.github/release-verifier

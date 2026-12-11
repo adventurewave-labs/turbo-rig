@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # install.sh — one-command install of turbo-rig from a GitHub release.
 #
-#   RIG_VERSION=v0.6.0 bash install.sh           install the pinned release
-#   RIG_VERSION=v0.6.0 bash install.sh --check   check release and prerequisites
+#   RIG_VERSION=v0.6.1 bash install.sh           install the pinned release
+#   RIG_VERSION=v0.6.1 bash install.sh --check   check release and prerequisites
 #   bash install.sh --selftest                   run offline fixture checks
 #
 # Defaults: RIG_VERSION=latest, RIG_HOME=~/turbo-rig.

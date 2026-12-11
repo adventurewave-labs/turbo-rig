@@ -128,10 +128,18 @@ Execution environments can supply their own secrets store.
 
 ## Distribution
 
-The v0.6.0 tag anchors the archive and Docker image. Release checks validate the
-tag, run the kit self-tests, and publish the archive and checksum. The Docker
-workflow checks the published image against the tag. The Dev Container Feature
-tests its pinned archive as the container user and verifies its OCI package.
+Each kit release tag anchors the archive and Docker image. The [release workflow](../.github/workflows/release.yml)
+validates the tag, runs kit self-tests, and builds the Rust verifier from the
+locked Cargo dependencies. Release QA requires both `sha256sum` and the Wasm
+verifier to match the archive against its checksum. The Wasm program streams
+the archive via standard input and logs a JSON result. The workflow exercises
+the rejection paths for changed bytes and invalid checksum data before
+checking the release archive. The release notes link to the run with the
+verification receipt. The installed kit uses its shell checksum check.
+
+The Docker workflow checks the published image against the tag. The Dev
+Container Feature tests its pinned archive as the container user and verifies
+its OCI package.
 The repository also has a Codespaces configuration that bootstraps the kit and
 runs the offline gate self-test.
 
