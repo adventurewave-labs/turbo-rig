@@ -9,15 +9,19 @@ Bring credentials for the harnesses you use.
 
 ### Run the npm launcher
 
+Use these commands once v0.6.1 appears on npm. To install from the GitHub
+release while npm approval is pending, use the shell installer below.
+
 ```bash
-npx --yes turbo-rig@0.6.0 --check
-npx --yes turbo-rig@0.6.0 install
+npx --yes turbo-rig@0.6.1 --check
+npx --yes turbo-rig@0.6.1 install
 ```
 
-The [npm launcher](https://www.npmjs.com/package/turbo-rig/v/0.6.0) pins the
+The [npm launcher](https://www.npmjs.com/package/turbo-rig?activeTab=versions) pins the
 GitHub release. `--check` checks prerequisites and release availability.
 The install command verifies the archive's SHA-256, then installs and
-bootstraps the kit.
+bootstraps the kit. See [release verification](../README.md#release-verification)
+for the GitHub Actions receipt.
 
 ### Inspect the shell installer first
 
@@ -28,10 +32,10 @@ directory. Use a fresh directory if you already have a checkout or installation.
 
 ```bash
 rig_installer="$(mktemp)"
-curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.0/install.sh -o "$rig_installer"
+curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.1/install.sh -o "$rig_installer"
 less "$rig_installer"
-RIG_VERSION=v0.6.0 bash "$rig_installer" --check
-RIG_VERSION=v0.6.0 bash "$rig_installer"
+RIG_VERSION=v0.6.1 bash "$rig_installer" --check
+RIG_VERSION=v0.6.1 bash "$rig_installer"
 rm -f "$rig_installer"
 ```
 

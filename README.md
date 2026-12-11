@@ -1,6 +1,6 @@
 # ![Turbo Rig](docs/media/readme-header.svg)
 
-**Public beta · v0.6.0 · MIT**
+**Public beta · v0.6.1 · MIT**
 
 Turbo Rig gives AI coding agents a repeatable path from task to verified
 change. Build in an isolated Git worktree, get a second model family to review
@@ -123,13 +123,16 @@ your own builder and reviewer accounts.
 
 ### Install with npm
 
+Once v0.6.1 is available on npm, run the pinned launcher. The GitHub release
+and the shell installer can be available before npm approval.
+
 ```bash
-npx --yes turbo-rig@0.6.0 --check
-npx --yes turbo-rig@0.6.0 install
+npx --yes turbo-rig@0.6.1 --check
+npx --yes turbo-rig@0.6.1 install
 ```
 
-The [npm package](https://www.npmjs.com/package/turbo-rig/v/0.6.0) runs the
-installer for GitHub release v0.6.0. `--check` verifies prerequisites and
+The [npm package](https://www.npmjs.com/package/turbo-rig?activeTab=versions) runs the
+installer for GitHub release v0.6.1. `--check` verifies prerequisites and
 release availability. `install` downloads the archive, verifies its SHA-256,
 and sets up the kit in `~/turbo-rig`. Use `RIG_HOME=/path/to/rig` on the
 install command to choose a fresh directory if you already have a kit.
@@ -138,10 +141,10 @@ install command to choose a fresh directory if you already have a kit.
 
 ```bash
 rig_installer="$(mktemp)"
-curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.0/install.sh -o "$rig_installer"
+curl -fsSL https://raw.githubusercontent.com/adventurewave-labs/turbo-rig/v0.6.1/install.sh -o "$rig_installer"
 less "$rig_installer"
-RIG_VERSION=v0.6.0 bash "$rig_installer" --check
-RIG_VERSION=v0.6.0 bash "$rig_installer"
+RIG_VERSION=v0.6.1 bash "$rig_installer" --check
+RIG_VERSION=v0.6.1 bash "$rig_installer"
 rm -f "$rig_installer"
 ```
 
@@ -153,21 +156,30 @@ authenticate a reviewer, create a worktree, and run your first gate.
 
 | Channel | Public reference |
 | --- | --- |
-| npm | [turbo-rig@0.6.0](https://www.npmjs.com/package/turbo-rig/v/0.6.0) |
-| Release archive | [Turbo Rig v0.6.0 and SHA-256 checksum](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.0) |
-| Docker image | `ghcr.io/adventurewave-labs/turbo-rig-public:0.6.0` |
-| Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.1` |
+| npm | [turbo-rig@0.6.1](https://www.npmjs.com/package/turbo-rig?activeTab=versions) |
+| Release archive | [Turbo Rig v0.6.1 and SHA-256 checksum](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.1) |
+| Docker image | `ghcr.io/adventurewave-labs/turbo-rig-public:0.6.1` |
+| Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.2` |
 
 Add this entry to the `features` property of your `devcontainer.json`. The
-Feature installs the pinned v0.6.0 kit by default.
+Feature installs the pinned v0.6.1 kit by default.
 
 ```json
 {
   "features": {
-    "ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.1": {}
+    "ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.2": {}
   }
 }
 ```
+
+### Release verification
+
+GitHub Actions checks the archive against its SHA-256 checksum with both GNU
+`sha256sum` and a Rust WebAssembly verifier before publishing. The workflow
+self-tests rejection of changed bytes and an invalid checksum record. Open the
+workflow run linked from the release notes and look for `"status":"match"` in the
+Wasm JSON receipt. The installers also check the published checksum on download.
+See [distribution architecture](docs/ARCHITECTURE.md#distribution).
 
 Report a public beta issue in [GitHub Issues](https://github.com/adventurewave-labs/turbo-rig/issues/new)
 with a minimal example and scrubbed logs.

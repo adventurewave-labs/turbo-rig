@@ -65,6 +65,10 @@ jobs:
           {
             printf 'See the [Quickstart](https://github.com/%s/blob/%s/docs/QUICKSTART.md).\n\n' \
               "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            printf '%s\n' '## Archive verification' '' \
+              'Both GNU sha256sum and the Rust Wasm verifier matched the release archive against its SHA-256 checksum.' ''
+            printf 'See the [GitHub Actions run](%s/%s/actions/runs/%s) for the self-test and Wasm JSON receipt.\n\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
             printf '%s\n' '## Install with npm' '' \
               'Run these commands once the matching version is available on npm.' '' \
               '```bash' \
@@ -73,7 +77,7 @@ jobs:
               '```'
           } > "$notes"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes-file "$notes" \
+            --title "Turbo Rig Kit $GITHUB_REF_NAME" --notes-file "$notes" --generate-notes \
             "$archive" "$archive.sha256"
 
   feature:
