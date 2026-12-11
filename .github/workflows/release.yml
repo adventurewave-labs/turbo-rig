@@ -35,12 +35,25 @@ jobs:
           for script in review handoff qa-report merge-qa remote rig-log spec-init secret; do
             bash "scripts/$script.sh" --selftest
           done
+      - name: Build the Wasm release verifier
+        run: |
+          set -euo pipefail
+          rustup target add wasm32-wasip1
+          cargo build --locked --release --target wasm32-wasip1 \
+            --manifest-path .github/release-verifier/Cargo.toml \
+            --target-dir "$RUNNER_TEMP/release-verifier"
       - name: Build release archive and checksum
         run: |
           set -euo pipefail
           archive="turbo-rig-$GITHUB_REF_NAME.tar.gz"
           git archive --format=tar.gz --prefix=turbo-rig/ -o "$archive" "$GITHUB_SHA"
           sha256sum "$archive" > "$archive.sha256"
+      - name: Verify the release archive with sha256sum and Wasm
+        run: |
+          set -euo pipefail
+          wasm="$RUNNER_TEMP/release-verifier/wasm32-wasip1/release/rig-release-verifier.wasm"
+          bash .github/release-verifier/selftest.sh "$wasm"
+          bash .github/release-verifier/check.sh "turbo-rig-$GITHUB_REF_NAME.tar.gz" "$wasm"
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
