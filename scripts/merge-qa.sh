@@ -473,14 +473,16 @@ render_report() {
     if [[ -z "${live_file:-}" ]]; then
       echo "| **Live checks** | not configured for this repo |"
     else
-      echo "| **Live checks** | $(case "$live_exit" in
-        0) echo "PASS (see below)" ;;
-        1) echo "**FAIL — see red rows below**" ;;
-        2) echo "setup error — see report" ;;
-        4) echo "not executed — auth matrix needs a cookie" ;;
-        5) echo "PARTIAL — public rows PASS · auth rows skipped (re-run: --cookie-file)" ;;
-        *) echo "no verdict" ;;
-      esac) |"
+      local live_label
+      case "$live_exit" in
+        0) live_label="PASS (see below)" ;;
+        1) live_label="**FAIL — see red rows below**" ;;
+        2) live_label="setup error — see report" ;;
+        4) live_label="not executed — auth matrix needs a cookie" ;;
+        5) live_label="PARTIAL — public rows PASS · auth rows skipped (re-run: --cookie-file)" ;;
+        *) live_label="no verdict" ;;
+      esac
+      echo "| **Live checks** | $live_label |"
     fi
     echo "| **Generated** | $(date -u +%Y-%m-%dT%H:%MZ) by rig merge-qa.sh |"
     echo
@@ -496,7 +498,9 @@ render_report() {
       echo "| ts | reviewer | verdict | in | out | cost | dur |"
       echo "|---|---|---|---|---|---|---|"
       while IFS=$'\t' read -r ts _repo reviewer rev _in _out _c _d; do
-        echo "| ${ts} | ${reviewer} | ${rev} — $(case $rev in OK) echo PASS ;; REV) echo REVISE ;; *) echo ? ;; esac) | ${_in} | ${_out} | \$${_c} | $((_d / 1000))s |"
+        local label
+        case "$rev" in OK) label=PASS ;; REV) label=REVISE ;; *) label='?' ;; esac
+        echo "| ${ts} | ${reviewer} | ${rev} — $label | ${_in} | ${_out} | \$${_c} | $((_d / 1000))s |"
       done <<<"$rows"
     fi
     echo
@@ -528,7 +532,9 @@ render_report() {
         *) live_word="live checks outcome unverified (live_exit=$live_exit)" ;;
       esac
       if [[ "$final" == "UNGATED" ]]; then
-        echo "**✅ CLEAN** (🔶 no PR-attributed gate runs — branch-mode gating evidence may live in the PR's gate comments; ${live_word})"
+        echo "**INCOMPLETE** — no PR-attributed gate runs. Check PR comments for branch evidence. Live status — $live_word."
+      elif [[ "$live_exit" != 0 || ! -s "$live_file" ]]; then
+        echo "**INCOMPLETE** — gate approved. Live evidence missing or partial ($live_word)."
       else
         echo "**✅ CLEAN** — merged, gate-approved, ${live_word}."
       fi
@@ -885,11 +891,16 @@ GH4
 
   # render: clean + flagged paths
   render_report "example-owner/sample-app" "$t/qa/sample-app/pr405.md" 405 "Test PR" "operator" "2026-09-20T13:00:00Z" "abcdef1234567890" 7 "$t/gate-log.jsonl" 0 ""
-  grep -qF "✅ CLEAN" "$t/qa/sample-app/pr405.md" || { echo "render clean verdict"; fails=1; }
+  grep -qF "INCOMPLETE" "$t/qa/sample-app/pr405.md" || { echo "missing live file must be incomplete"; fails=1; }
   grep -qF '| claude | OK — PASS |' "$t/qa/sample-app/pr405.md" || { echo "gate table row binds tuple correctly"; fails=1; }
   grep -qF '| ? ' "$t/qa/sample-app/pr405.md" && { echo "gate table must not show ? for parsed verdicts"; fails=1; }
   grep -qF "not configured for this repo" "$t/qa/sample-app/pr405.md" || { echo "no live file must say not-configured"; fails=1; }
   grep -qF "PASS (see below)" "$t/qa/sample-app/pr405.md" && { echo "no live file must not claim PASS"; fails=1; }
+  printf 'live report\n' > "$t/passed"
+  render_report "org/clean" "$t/qa/clean.md" 12 "Complete" "operator" "2026-09-20T13:00:00Z" "abcdef" 1 "$t/gate-log.jsonl" 0 "$t/passed" "" "https://example.invalid/receipt"
+  grep -qF "✅ CLEAN" "$t/qa/clean.md" || { echo "render clean verdict"; fails=1; }
+  render_report "org/partial" "$t/qa/partial.md" 13 "Partial" "operator" "2026-09-20T13:00:00Z" "abcdef" 1 "$t/gate-log.jsonl" 5 "$t/passed" "" "https://example.invalid/receipt"
+  grep -qF "INCOMPLETE" "$t/qa/partial.md" || { echo "partial checks must be incomplete"; fails=1; }
   printf 'setup exploded' > "$t/l2b"
   render_report "org/z" "$t/qa/z/pr3.md" 3 "Setup-err" "operator" "2026-09-20T16:00:00Z" "3333" 1 "$t/gate-log.jsonl" 2 "$t/l2b"
   grep -qF "live-check harness **ERRORED**" "$t/qa/z/pr3.md" || { echo "setup error must flag, not CLEAN"; fails=1; }
@@ -897,7 +908,7 @@ GH4
   render_report "org/x" "$t/qa/x/pr1.md" 1 "Ungated-livefail" "operator" "2026-09-20T14:00:00Z" "1111" 1 "$t/gate-log.jsonl" 1 ""
   grep -qF "live checks **FAILED**" "$t/qa/x/pr1.md" || { echo "render live-fail flag"; fails=1; }
   render_report "org/y" "$t/qa/y/pr2.md" 2 "Just-ungated" "operator" "2026-09-20T15:00:00Z" "2222" 1 "$t/gate-log.jsonl" 3 ""
-  grep -qF "✅ CLEAN** (🔶 no PR-attributed gate runs" "$t/qa/y/pr2.md" || { echo "ungated note not flag"; fails=1; }
+  grep -qF "INCOMPLETE** — no PR-attributed gate runs" "$t/qa/y/pr2.md" || { echo "ungated note not flag"; fails=1; }
   render_report "example-owner/web-sample-app" "$t/qa/web-sample-app.md" 405 "Distinct repo" "operator" "2026-09-20T13:00:00Z" "abcdef1234567890" 7 "$t/gate-log.jsonl" 0 ""
   render_report "example-owner/sample-app" "$t/qa/sample-app/pr405.md" 405 "Test PR" "operator" "2026-09-20T13:00:00Z" "abcdef1234567890" 7 "$t/gate-log.jsonl" 0 ""
   grep -qF '| web-sample-app #405 |' "$QA_DIR/INDEX.md" || { echo "index repo name collision"; fails=1; }

@@ -106,7 +106,7 @@ case "$MODE" in
     cat >&2 <<WTEOF
 WT · worktree ready: .worktrees/$NAME on branch $NAME (from $BASE)
 WT · build there, then when done:
-WT ·   ~/turbo-rig/scripts/review.sh --base $BASE     # gate the diff
+WT ·   ~/turbo-rig/scripts/review.sh --base $BASE --builder-family ACTUAL_FAMILY     # gate the diff
 WT ·   gh pr create                                    # human merges
 WT ·   cd "$MAINROOT" && wt.sh --clean $NAME
 WT ·   (cd out FIRST — never delete the dir your shell stands in)

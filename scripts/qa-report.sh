@@ -263,10 +263,38 @@ selftest() {
   { printf 'QA_PATHS=()\nQA_API=(\n  "GET /a.json|total=5"\n  "GET /b.json|absent=nope"\n  "auth:GET /a.json|status=200"\n  "GET|status=200"\n)\nQA_LABELS_PRESENT=()\nQA_LABELS_ABSENT=()\nQA_TICKETS=()\n'; } > "$fx"
   t2="$(mktemp -d)"
   ( cd "$t2" && git init -q . && git config user.name "QA fixture" && git config user.email qa@example.invalid && git commit -qm z --allow-empty && git commit -qm y --allow-empty ) >/dev/null 2>&1
-  port="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')"
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$srv" >/dev/null 2>"$srv/requests.log" & pid=$!
+  # Bind once. A fixed sleep races slow runner startup, and selecting a
+  # port with a separate socket can hand our test requests to another server.
+  export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
+  python3 -u - "$srv" >"$srv/port" 2>"$srv/requests.log" <<'PYHTTP' &
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+import sys
+
+handler = partial(SimpleHTTPRequestHandler, directory=sys.argv[1])
+with ThreadingHTTPServer(("127.0.0.1", 0), handler) as httpd:
+    print(httpd.server_port)
+    httpd.serve_forever()
+PYHTTP
+  pid=$!
+  local ready=0 deadline=$((SECONDS + 60))
+  while (( SECONDS < deadline )) && kill -0 "$pid" 2>/dev/null; do
+    if [[ -s "$srv/port" ]] && read -r port < "$srv/port" &&
+       [[ "$port" =~ ^[0-9]+$ ]] &&
+       [[ "$(curl -fsS --max-time 3 "http://127.0.0.1:$port/a.json" 2>/dev/null)" == '{"total":5}' ]]; then
+      ready=1
+      break
+    fi
+    sleep 0.2
+  done
+  if [[ $ready != 1 ]]; then
+    echo "qa-report selftest: loopback server failed readiness" >&2
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    rm -rf "$srv" "$t2" "$fx"
+    exit 1
+  fi
   out="$(mktemp)"
-  sleep 1
   fx3="$(mktemp)"; printf 'QA_PATHS=(\n  "auth:/search"\n)\nQA_API=(\n  "auth:GET /a.json|total=5"\n)\nQA_LABELS_PRESENT=()\nQA_LABELS_ABSENT=()\nQA_TICKETS=()\n' > "$fx3"
   out3="$(mktemp)"; rc3=0
   bash "$0" --repo "$t2" --range "HEAD~1..HEAD" --base-url "http://127.0.0.1:$port" --config "$fx3" --out "$out3" >/dev/null 2>&1 || rc3=$?
@@ -296,7 +324,8 @@ selftest() {
   grep -qF 'Totals: 3 pass · 0 fail' "$snapshot_report" || { echo "e2e shared GET checks must each record a verdict"; fails=1; }
   rm -f "$snapshot_config" "$snapshot_report"
   kill "$pid" 2>/dev/null || true
-  grep -qF 'total=5 (want 5) | PASS' "$out" || { echo "e2e pinned total row"; fails=1; }
+  wait "$pid" 2>/dev/null || true
+  grep -qF 'total=5 (want 5) | PASS' "$out" || { echo "e2e pinned total row"; grep -F "/a.json" "$out" || true; fails=1; }
   grep -qF 'absent: nope | PASS' "$out" || { echo "e2e absent row"; fails=1; }
   grep -qF 'MALFORMED' "$out" || { echo "e2e malformed row"; fails=1; }
   grep -qF 'auth row — no cookie jar supplied | SKIP' "$out" || { echo "e2e auth-skip row"; fails=1; }

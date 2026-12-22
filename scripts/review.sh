@@ -1452,7 +1452,7 @@ STUB2
     || { echo "selftest FAILED — each log writer must emit gh_repo exactly once (found $(grep -cF '"gh_repo": gh or ''None}' "${BASH_SOURCE[0]}") of 2)"; exit 3; }
   echo "round-cap + round-memory selftest OK — counting keys on gh_repo (legacy fallback), latest-round selection, VERDICT/marker scrub, truncation, writer attribution"
   # proofs before prophets: invariant extraction + deterministic check lanes
-  IAG=$(mktemp); cat > "$IAG" <<'IAEOF'
+  IAG="$ST_SB/invariants.md"; cat > "$IAG" <<'IAEOF'
 # project
 ## Invariants
 - prices are MXN cents, never floats
@@ -1460,9 +1460,9 @@ STUB2
 ## Other
 not part of invariants
 IAEOF
-  iv=$(extract_invariants "$IAG")
-  echo "$iv" | grep -q 'MXN cents' || { echo "selftest FAILED — invariants extraction missed body"; rm -f "$IAG"; exit 3; }
-  echo "$iv" | grep -q 't()$' || { echo "selftest FAILED — invariants extraction ran past section end"; rm -f "$IAG"; exit 3; }
+  iv=$(extract_invariants "$IAG") || { echo "selftest FAILED — could not read invariant fixture"; exit 3; }
+  grep -q 'MXN cents' <<<"$iv" || { echo "selftest FAILED — invariants extraction missed body"; rm -f "$IAG"; exit 3; }
+  grep -q 't()$' <<<"$iv" || { echo "selftest FAILED — invariants extraction ran past section end"; rm -f "$IAG"; exit 3; }
   [[ -z "$(extract_invariants /dev/null)" ]] || { echo "selftest FAILED — empty AGENTS.md must yield empty invariants"; rm -f "$IAG"; exit 3; }
   rm -f "$IAG"
   # --check e2e on a scratch repo (file: reviewer = hermetic)
@@ -1593,10 +1593,10 @@ name.ts"
   RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --reviewer bogus --check 'exit 1' >/dev/null 2>&1 || bogus_rc=$?
   [[ "$bogus_rc" == 2 ]] || { echo "selftest FAILED — bogus reviewer + failing check must exit 2 (got $bogus_rc)"; exit 3; }
   # --stdin + --check discloses the unrelated-tree risk in the output (no PR comment exists)
-  ck4=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 0' 2>/dev/null; echo "rc=$?")
-  echo "$ck4" | grep -q 'may be unrelated' || { echo "selftest FAILED — stdin+check pass must stamp the unrelated-tree note"; exit 3; }
-  ck5=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 3' 2>/dev/null; echo "rc=$?")
-  echo "$ck5" | grep -q 'may be unrelated' || { echo "selftest FAILED — stdin+check fail must stamp the unrelated-tree note"; exit 3; }
+  ck4=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" -C "$SCR" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 0' 2>"$SANDBOX/ck4.err"; echo "rc=$?")
+  grep -q 'may be unrelated' <<<"$ck4" && grep -qx "rc=0" <<<"$ck4" || { echo "selftest FAILED — stdin+check pass must stamp the unrelated-tree note"; exit 3; }
+  ck5=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" -C "$SCR" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 3' 2>"$SANDBOX/ck5.err"; echo "rc=$?")
+  grep -q 'may be unrelated' <<<"$ck5" && grep -qx "rc=1" <<<"$ck5" || { echo "selftest FAILED — stdin+check fail must stamp the unrelated-tree note"; exit 3; }
   # stdout contract: narration (incl. CHECKS PASSED) never pollutes piped stdout
   echo "$ck1" | grep -q 'GATE ·' && { echo "selftest FAILED — narration leaked to stdout"; exit 3; }
   # rc contract: failed check exits 1, passing run exits 0

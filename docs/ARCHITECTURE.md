@@ -123,7 +123,7 @@ QA commands, and a secrets helper. OpenClaw, Slack, Turbo Brain, RuVector
 TypeSafe, and backup storage are reference deployment components. Supply the
 integration settings, credentials, and scheduled jobs for your environment.
 The secrets helper uses an available OS backend or encrypted
-file storage where configured. It warns before using its plaintext fallback.
+file storage where configured. It refuses new writes when no encrypted store is available. Legacy file entries can still be read and removed with the file backend.
 Execution environments can supply their own secrets store.
 
 ## Distribution
