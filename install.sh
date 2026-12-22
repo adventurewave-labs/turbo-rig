@@ -188,6 +188,6 @@ mv "$XDIR/x/turbo-rig" "$RIG_HOME" || { rm -rf "$XDIR"; die "could not move into
 rm -rf "$XDIR"
 
 say "installed $TAG → $RIG_HOME (SHA256 verified)"
-say "bootstrapping (no --wire — run it yourself when ready)…"
+say "bootstrapping missing Claude and Codex CLIs (run --wire separately when ready)…"
 bash "$RIG_HOME/scripts/bootstrap.sh" || die "bootstrap failed — see output above"
 say "done. next: $RIG_HOME/scripts/roster.sh set --workhorse … --frontier … --reserve …"

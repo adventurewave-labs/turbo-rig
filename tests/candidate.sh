@@ -79,9 +79,14 @@ if "$cli" install > "$work/failure" 2>&1; then exit 1; fi
 grep -i mismatch "$work/failure"
 test ! -e "$RIG_HOME"
 mv "$work/good" "$work/2"
+# install.sh invokes bootstrap.sh, which installs missing Claude and Codex CLIs
+# globally under the isolated npm prefix exported above. Test that contract.
 "$cli" install
 diff -qr "$src" "$RIG_HOME"
-for tool in claude codex; do command -v "$tool"; done
+for tool in claude codex; do
+  command -v "$tool" || { echo "Bootstrap did not install $tool" >&2; exit 1; }
+  "$tool" --version
+done
 for pass in 1 2; do
   bash "$RIG_HOME/scripts/bootstrap.sh" --wire
 done
@@ -92,6 +97,9 @@ import json, sys
 checks = {v['check']: v['status'] for v in json.load(open(sys.argv[1]))['checks']}
 assert checks['claude wiring'] == checks['codex wiring'] == 'ok', checks
 PY
+printf 'keep original\n' > "$HOME/.claude/CLAUDE.md"
+bash "$RIG_HOME/scripts/bootstrap.sh" --wire
+grep -qx 'keep original' "$HOME"/.claude/CLAUDE.md.pre-rig.*
 git init -q -b main
 git commit --allow-empty -qm 'Unrelated project'
 bash "$RIG_HOME/scripts/review.sh" --selftest

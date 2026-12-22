@@ -63,6 +63,7 @@ def doctor(args):
                "Inspect existing instructions and run scripts/bootstrap.sh --wire if needed.", False)
     # Do not call auth or access credentials. Authentication requires a real review.
     record("Reviewer sign-in", False, "Unverified offline. Check your selected reviewer's auth status.", False)
+    # Only run the bundled probe. RIG_HOME can point at an untrusted checkout.
     backend = "unknown"
     try:
         probe = subprocess.run(["bash", str(ROOT / "scripts/secret.sh"), "backend"],
@@ -71,7 +72,7 @@ def doctor(args):
             backend = probe.stdout.strip()
     except (OSError, subprocess.SubprocessError):
         pass
-    record("Encrypted storage (" + backend + ")", backend in ("age", "libsecret", "keychain"),
+    record("Local storage detected by launcher (" + backend + ")", backend in ("age", "libsecret", "keychain"),
            "Install age or use an OS store. New plaintext writes are disabled.", False)
     record("Handoff ledger", args.ledger and succeeds("git", "-C", args.ledger, "rev-parse", "--verify",
                                                      "refs/remotes/origin/main^{commit}"),

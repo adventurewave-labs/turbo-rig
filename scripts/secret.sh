@@ -155,7 +155,8 @@ case "${1:-help}" in
   --selftest)
     if [[ $(_backend) == file ]]; then
       scratch=$(mktemp -d) || exit 3
-      if printf 'fixture' | HOME="$scratch" "$0" set TEST >/dev/null 2>&1 || [[ -n "$(ls -A "$scratch")" ]]; then
+      reason=$(printf 'fixture' | HOME="$scratch" "$0" set TEST 2>&1)
+      if [[ $? -ne 1 || "$reason" != *"Refusing to persist a secret"* || -n "$(ls -A "$scratch")" ]]; then
         echo 'selftest FAILED — plaintext persistence' >&2
         exit 3
       fi
