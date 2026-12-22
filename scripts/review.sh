@@ -1452,7 +1452,7 @@ STUB2
     || { echo "selftest FAILED — each log writer must emit gh_repo exactly once (found $(grep -cF '"gh_repo": gh or ''None}' "${BASH_SOURCE[0]}") of 2)"; exit 3; }
   echo "round-cap + round-memory selftest OK — counting keys on gh_repo (legacy fallback), latest-round selection, VERDICT/marker scrub, truncation, writer attribution"
   # proofs before prophets: invariant extraction + deterministic check lanes
-  IAG=$(mktemp); cat > "$IAG" <<'IAEOF'
+  IAG="$ST_SB/invariants.md"; cat > "$IAG" <<'IAEOF'
 # project
 ## Invariants
 - prices are MXN cents, never floats
@@ -1460,9 +1460,9 @@ STUB2
 ## Other
 not part of invariants
 IAEOF
-  iv=$(extract_invariants "$IAG")
-  echo "$iv" | grep -q 'MXN cents' || { echo "selftest FAILED — invariants extraction missed body"; rm -f "$IAG"; exit 3; }
-  echo "$iv" | grep -q 't()$' || { echo "selftest FAILED — invariants extraction ran past section end"; rm -f "$IAG"; exit 3; }
+  iv=$(extract_invariants "$IAG") || { echo "selftest FAILED — could not read invariant fixture"; exit 3; }
+  grep -q 'MXN cents' <<<"$iv" || { echo "selftest FAILED — invariants extraction missed body"; rm -f "$IAG"; exit 3; }
+  grep -q 't()$' <<<"$iv" || { echo "selftest FAILED — invariants extraction ran past section end"; rm -f "$IAG"; exit 3; }
   [[ -z "$(extract_invariants /dev/null)" ]] || { echo "selftest FAILED — empty AGENTS.md must yield empty invariants"; rm -f "$IAG"; exit 3; }
   rm -f "$IAG"
   # --check e2e on a scratch repo (file: reviewer = hermetic)
