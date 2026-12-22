@@ -24,7 +24,7 @@ if [[ "$(uname)" == Darwin ]]; then
     exit 1
   }
 fi
-for script in review handoff qa-report merge-qa remote rig-log spec-init secret; do
+for script in secret qa-report review handoff merge-qa remote rig-log spec-init; do
   echo "Testing $script"
   /bin/bash "scripts/$script.sh" --selftest
 done
