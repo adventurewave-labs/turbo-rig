@@ -135,8 +135,8 @@ def demo(args):
         rows = [json.loads(line) for line in (base / "state/gate-log.jsonl").read_text().splitlines()]
         if [r["reviewer"] for r in rows] != ["check", "deterministic"]:
             raise RuntimeError("Unexpected gate receipts")
-        print("4  QA receipt   /   2 attempts · 1 failed · 1 passed · 0 model calls")
-        print("No PR or merge. Demo history is discarded. See docs/QUICKSTART.md for a real review.")
+        print("4  Gate receipts   /   2 attempts · 1 failed · 1 passed · 0 model calls")
+        print("No PR or merge. Demo history is discarded. Try doctor before a real review.")
 
 
 if __name__ == "__main__":

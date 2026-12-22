@@ -1,0 +1,58 @@
+name: Kit candidate
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install encrypted storage on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y age
+      - name: Test extracted kit and packed launcher
+        run: |
+          set -euo pipefail
+          git archive --prefix=turbo-rig/ HEAD | tar -xf - -C "$RUNNER_TEMP"
+          bash "$RUNNER_TEMP/turbo-rig/tests/candidate.sh"
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and run the demo offline
+        run: |
+          docker build -t kit-candidate .
+          docker run --network none --rm kit-candidate -c 'node /opt/turbo-rig/bin/turbo-rig.js demo --yes'
+      - name: Verify the archive before publication
+        run: |
+          set -euo pipefail
+          rustup target add wasm32-wasip1
+          cargo build --locked --release --target wasm32-wasip1 \
+            --manifest-path .github/release-verifier/Cargo.toml --target-dir "$RUNNER_TEMP/verifier"
+          wasm="$RUNNER_TEMP/verifier/wasm32-wasip1/release/rig-release-verifier.wasm"
+          archive="turbo-rig-$(cat KIT-VERSION).tar.gz"
+          git archive --format=tar.gz --prefix=turbo-rig/ -o "$archive" HEAD
+          sha256sum "$archive" > "$archive.sha256"
+          bash .github/release-verifier/selftest.sh "$wasm"
+          bash .github/release-verifier/check.sh "$archive" "$wasm"

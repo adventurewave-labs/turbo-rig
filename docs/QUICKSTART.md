@@ -108,3 +108,42 @@ bash "$rig/scripts/review.sh" --pr 123 --builder-family openai --reviewer claude
 
 A human checks the current PR, its checks and the verdict before merging. See
 [post-merge QA](../runbooks/qa-handoff.md) to add repository-specific checks.
+
+## Holiday commands
+
+Use `node bin/turbo-rig.js` from the kit root, or `turbo-rig` after installing the
+matching launcher. Each command accepts `--help`.
+
+- **Doctor** checks the installation at `RIG_HOME` or the default home and can
+  inspect a checkout. Run `doctor --json` for machine-readable results or
+  `doctor --ledger /path/to/ledger` to check the local origin/main reference.
+  Missing prerequisites or an unset roster return 1. Optional checks include
+  wiring and encrypted storage. Sign-in, network access and a working reviewer
+  require a separate real review. Backend detection alone cannot prove a write.
+- **Demo** makes a temporary Git project with a deterministic check, walks
+  through REVISE and APPROVED, checks the receipts and discards the project.
+  Use `demo --yes` in CI. No model is called and no PR is created.
+- **Wrapped** summarizes the current local calendar year by default. Use
+  `wrapped --year 2026`, `--days 7` or `--days 30`. The default log is
+  `$RIG_STATE_DIR/gate-log.jsonl` or `~/.local/state/turbo-rig/gate-log.jsonl`.
+  Use `--log FILE` to choose another. An unreadable log returns 1. The demo
+  discards its receipts, so try this after real reviews. Only records with
+  GitHub attribution count toward projects and repeat PR runs. Repeats include
+  unresolved PRs. Usage is per measured run, with missing observations excluded
+  and cost shown as an API-equivalent estimate. Use `--json` for aggregates or
+  `--share > wrapped.html` for an offline copy. Both omit paths, names of
+  repositories, PR identifiers, raw findings and diffs. Inspect dates, activity
+  and estimates before sharing. Nothing is uploaded.
+- **Turbo Loop** compares the manifest with GitHub via authenticated, read-only
+  `gh api` requests. Run `loop examples/release-manifest.json --json > observed.json`
+  to check the historical v0.6.1 example live. Supply `--replay observed.json`
+  to recompute the result offline from that snapshot. A replay depends on the
+  integrity and age of its input. Use your own repository ID, merged PR numbers,
+  full revision, tag, asset names and expected SHA-256 digests for a new release.
+  A mismatch returns 1. Input or observation failures return 2. GitHub metadata
+  cannot establish functional readiness, package registry availability or
+  authorization to publish. Keep independent review and installation tests.
+
+Merge QA now reports **INCOMPLETE** for missing gate records or missing or
+partial live evidence. Inspect the report even when the process exits zero.
+Only flagged problems count toward the existing nonzero findings exit status.

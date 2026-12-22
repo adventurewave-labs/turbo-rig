@@ -7,7 +7,7 @@
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      bash git curl tar ca-certificates python3 \
+      bash git curl tar ca-certificates python3 age \
     && rm -rf /var/lib/apt/lists/*
 
 # node via nodesource (bookworm's node is ancient) + gh CLI

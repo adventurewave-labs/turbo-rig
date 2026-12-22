@@ -11,6 +11,7 @@ export npm_config_prefix="$work/npm" npm_config_update_notifier=false
 export PATH="$npm_config_prefix/bin:$PATH"
 unset RIG_HOME RIG_STATE_DIR GITHUB_TOKEN GH_TOKEN RIG_INSTALL_FORCE RIG_VERSION GIT_CONFIG_GLOBAL
 mkdir "$HOME" "$TMPDIR" "$work/customer" "$work/bin"
+mkdir -p "$HOME/.config"/rig
 git config --global user.name "Kit tester"
 git config --global user.email "kit@example.invalid"
 for file in install.sh scripts/*.sh tests/*.sh src/turbo-rig/*.sh; do /bin/bash -n "$file"; done
@@ -23,7 +24,7 @@ for script in review handoff qa-report merge-qa remote rig-log spec-init secret;
 done
 # Test the refusal path even when the execution plane has encrypted storage.
 mkdir "$work/min"
-for tool in bash uname mktemp ls rmdir dirname; do
+for tool in bash uname mktemp ls rmdir dirname cat; do
   ln -s "$(command -v "$tool")" "$work/min/$tool"
 done
 PATH="$work/min" /bin/bash scripts/secret.sh --selftest
