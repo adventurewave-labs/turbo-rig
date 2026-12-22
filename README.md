@@ -1,6 +1,6 @@
 # ![Turbo Rig](docs/media/readme-header.svg)
 
-**Public beta · v0.6.1 · MIT**
+**Holiday Edition · v0.7.0 candidate · MIT**
 
 Turbo Rig gives AI coding agents a repeatable path from task to verified
 change. Build in an isolated Git worktree, get a second model family to review
@@ -117,25 +117,26 @@ and follow the [two-Codespace guide](docs/CODESPACES.md).
 
 ## Try it on your own project
 
-For a local install, use macOS or Linux with Git, Bash, Python 3, Node.js with
+For a local install, use macOS or Linux with Git, Bash, Python 3.9+, Node.js with
 npm, curl, tar, and a SHA-256 tool. Add GitHub CLI for PR operations and bring
 your own builder and reviewer accounts.
 
-### Install with npm
+## Try the Holiday Edition from this checkout
 
-Once v0.6.1 is available on npm, run the pinned launcher. The GitHub release
-and the shell installer can be available before npm approval.
+Run these from the repository root with Git 2.28+, Bash, Python 3.9+ and Node.js.
+The demo needs no login. Doctor lists any setup still needed for real work.
 
 ```bash
-npx --yes turbo-rig@0.6.1 --check
-npx --yes turbo-rig@0.6.1 install
+node bin/turbo-rig.js demo --yes
+node bin/turbo-rig.js doctor
+node bin/turbo-rig.js wrapped --days 7
+node bin/turbo-rig.js wrapped --html > wrapped.html
+node bin/turbo-rig.js loop examples/release-manifest.json --replay examples/observed.json
 ```
 
-The [npm package](https://www.npmjs.com/package/turbo-rig?activeTab=versions) runs the
-installer for GitHub release v0.6.1. `--check` verifies prerequisites and
-release availability. `install` downloads the archive, verifies its SHA-256,
-and sets up the kit in `~/turbo-rig`. Use `RIG_HOME=/path/to/rig` on the
-install command to choose a fresh directory if you already have a kit.
+See [the command guide](docs/QUICKSTART.md#holiday-commands) for privacy, exit codes and live verification.
+
+The shell example installs the previous stable kit. For the four new commands use this checkout until v0.7.0 ships. Use a fresh directory and keep existing state intact.
 
 ### Inspect the installer before running it
 
@@ -152,11 +153,27 @@ The installer checks the release checksum before installing to `~/turbo-rig`.
 Follow the [Quickstart](docs/QUICKSTART.md#2-configure-your-reviewer) to
 authenticate a reviewer, create a worktree, and run your first gate.
 
-### Distribution
+### Install with npm
+
+Once v0.7.0 is available on npm, run the pinned launcher. The GitHub release
+and the shell installer can be available before npm approval.
+
+```bash
+npx --yes turbo-rig@0.7.0 --check
+npx --yes turbo-rig@0.7.0 install
+```
+
+The [npm package](https://www.npmjs.com/package/turbo-rig?activeTab=versions) runs the
+installer for GitHub release v0.7.0. `--check` verifies prerequisites and
+release availability. `install` downloads the archive, verifies its SHA-256,
+and sets up the kit in `~/turbo-rig`. Use `RIG_HOME=/path/to/rig` on the
+install command to choose a fresh directory if you already have a kit.
+
+### Previous distribution (v0.6.1)
 
 | Channel | Public reference |
 | --- | --- |
-| npm | [turbo-rig@0.6.1](https://www.npmjs.com/package/turbo-rig?activeTab=versions) |
+| npm | [Check the registry for the approved version](https://www.npmjs.com/package/turbo-rig?activeTab=versions) |
 | Release archive | [Turbo Rig v0.6.1 and SHA-256 checksum](https://github.com/adventurewave-labs/turbo-rig/releases/tag/v0.6.1) |
 | Docker image | `ghcr.io/adventurewave-labs/turbo-rig-public:0.6.1` |
 | Dev Container Feature | `ghcr.io/adventurewave-labs/public-features/turbo-rig:0.2.2` |

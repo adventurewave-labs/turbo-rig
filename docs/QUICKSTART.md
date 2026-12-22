@@ -1,27 +1,26 @@
 # Install Turbo Rig and review your first PR
 
-You need Git, Bash, Python 3, Node.js with npm, curl, tar, and a SHA-256 tool on
+You need Git, Bash, Python 3.9+, Node.js with npm, curl, tar, and a SHA-256 tool on
 macOS or Linux. Install the GitHub CLI and run `gh auth login` for the PR steps.
 The example uses Codex as the builder and Claude Code as the independent reviewer.
 Bring credentials for the harnesses you use.
 
-## 1. Install the pinned kit
+## Try the Holiday Edition from this checkout
 
-### Run the npm launcher
-
-Use these commands once v0.6.1 appears on npm. To install from the GitHub
-release while npm approval is pending, use the shell installer below.
+Run these from the repository root with Git 2.28+, Bash, Python 3.9+ and Node.js.
+The demo needs no login. Doctor lists any setup still needed for real work.
 
 ```bash
-npx --yes turbo-rig@0.6.1 --check
-npx --yes turbo-rig@0.6.1 install
+node bin/turbo-rig.js demo --yes
+node bin/turbo-rig.js doctor
+node bin/turbo-rig.js wrapped --days 7
+node bin/turbo-rig.js wrapped --html > wrapped.html
+node bin/turbo-rig.js loop examples/release-manifest.json --replay examples/observed.json
 ```
 
-The [npm launcher](https://www.npmjs.com/package/turbo-rig?activeTab=versions) pins the
-GitHub release. `--check` checks prerequisites and release availability.
-The install command verifies the archive's SHA-256, then installs and
-bootstraps the kit. See [release verification](../README.md#release-verification)
-for the GitHub Actions receipt.
+## 1. Install the pinned kit
+
+The shell example installs the previous stable kit. For the four new commands use this checkout until v0.7.0 ships. Use a fresh directory and keep existing state intact.
 
 ### Inspect the shell installer first
 
@@ -42,6 +41,22 @@ rm -f "$rig_installer"
 Use `RIG_HOME=/path/to/rig` on the install command for a different location and
 adjust the paths below. Optional Git and harness wiring is available through
 `~/turbo-rig/scripts/bootstrap.sh --wire`.
+
+### Run the npm launcher
+
+Use these commands once v0.7.0 appears on npm. To install from the GitHub
+release after it ships, update both version pins in the shell example above.
+
+```bash
+npx --yes turbo-rig@0.7.0 --check
+npx --yes turbo-rig@0.7.0 install
+```
+
+The [npm launcher](https://www.npmjs.com/package/turbo-rig?activeTab=versions) pins the
+GitHub release. `--check` checks prerequisites and release availability.
+The install command verifies the archive's SHA-256, then installs and
+bootstraps the kit. See [release verification](../README.md#release-verification)
+for the GitHub Actions receipt.
 
 ## 2. Configure your reviewer
 

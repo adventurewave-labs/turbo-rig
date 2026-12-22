@@ -40,8 +40,10 @@ jobs:
           git show "refs/tags/$tag:install.sh" | cmp - install.sh
 
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/turbo-rig-pack.json"
-          jq -e '.[0].files | map(.path) | sort == ["LICENSE", "README.md", "bin/turbo-rig.js", "install.sh", "package.json"]' \
-            "$RUNNER_TEMP/turbo-rig-pack.json"
+          bash tests/check-pack.sh "$RUNNER_TEMP/turbo-rig-pack.json"
+          while read -r path; do
+            git show "refs/tags/$tag:$path" | cmp - "$path"
+          done < <(jq -r '.[0].files[].path' "$RUNNER_TEMP/turbo-rig-pack.json")
 
           archive="$RUNNER_TEMP/turbo-rig-$version.tgz"
           scratch="$(mktemp -d "$RUNNER_TEMP/turbo-rig-smoke.XXXXXX")"
@@ -50,6 +52,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund "$archive"
           [[ "$(./node_modules/.bin/turbo-rig --version)" == "$version" ]]
           ./node_modules/.bin/turbo-rig --selftest
+          ./node_modules/.bin/turbo-rig demo --yes
           ./node_modules/.bin/turbo-rig --check
 
           printf 'NPM_ARCHIVE=%s\n' "$archive" >> "$GITHUB_ENV"

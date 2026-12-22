@@ -1,6 +1,6 @@
 {
   "name": "turbo-rig",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "DevOps kit for AI coding agents with independent review, handoffs, and post-merge QA.",
   "license": "MIT",
   "homepage": "https://www.turbo-rig.com/",
@@ -14,7 +14,17 @@
   },
   "files": [
     "bin/turbo-rig.js",
-    "install.sh"
+    "install.sh",
+    "scripts/kit-start.py",
+    "scripts/kit-wrapped.py",
+    "scripts/turbo-loop.py",
+    "scripts/merge-qa.sh",
+    "scripts/review.sh",
+    "scripts/secret.sh",
+    "scripts/wt.sh",
+    "configs/reviewer-prompt.md",
+    "examples/observed.json",
+    "examples/release-manifest.json"
   ],
   "publishConfig": {
     "access": "public",

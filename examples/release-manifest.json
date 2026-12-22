@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "run_id": "kit-v061-holiday-audit",
+  "repository": {"id":"1485254274", "location":"adventurewave-labs/turbo-rig"},
+  "candidate": {"revision":"d43742d8f3477f327b5d96f12d2926fafbc8b843","version":"v0.6.1"},
+  "required_changes": {"release":"16"},
+  "required_assets": {
+    "turbo-rig-v0.6.1.tar.gz":"sha256:130937a429add9ef216c9a8182ca5ef4e98e416e4684475ad5397ee551b83ec5",
+    "turbo-rig-v0.6.1.tar.gz.sha256":"sha256:90c3a832520ce7321c096316b0b60143d5779a103eb67a3a67ad6debc67c697f"
+  }
+}
