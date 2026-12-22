@@ -6,6 +6,8 @@ src="$(pwd -P)"
 temp=$(mktemp -d)
 work=$(cd "$temp" && pwd -P)
 trap 'rm -rf -- "$work"' EXIT
+runner_home=$HOME
+runner_tmp=${TMPDIR:-/tmp}
 export HOME="$work/home" TMPDIR="$work/tmp" GIT_CONFIG_NOSYSTEM=1
 export npm_config_prefix="$work/npm" npm_config_update_notifier=false
 export PATH="$npm_config_prefix/bin:$PATH"
@@ -18,13 +20,38 @@ for file in install.sh scripts/*.sh tests/*.sh src/turbo-rig/*.sh; do /bin/bash 
 python3 -IB -m unittest discover -s tests
 bash install.sh --selftest
 bash scripts/roster.sh selftest
-if [[ "$(uname)" == Darwin ]]; then
-  test "$(bash scripts/secret.sh backend)" = keychain || {
-    echo "Expected the macOS Keychain backend" >&2
-    exit 1
-  }
-fi
-for script in secret qa-report review handoff merge-qa remote rig-log spec-init; do
+test_storage() (
+  echo "Testing storage in $1"
+  if [[ "$(uname)" != Darwin ]]; then
+    /bin/bash "$1" --selftest
+    exit
+  fi
+  # security reads user-domain preferences. Use the same disposable runner
+  # account that selected the fixture, never a developer's login Keychain.
+  [[ "${GITHUB_ACTIONS:-}" == true && -n "${KIT_TEST_KEYCHAIN:-}" ]] || exit 1
+  export HOME="$runner_home" TMPDIR="$runner_tmp"
+  for setting in default-keychain list-keychains; do
+    actual=$(security "$setting" -d user)
+    [[ "$actual" == *"\"$KIT_TEST_KEYCHAIN\"" && "$actual" != *$'\n'* ]] || {
+      echo "Expected only the disposable Keychain in $setting" >&2
+      exit 1
+    }
+  done
+  test "$(/bin/bash "$1" backend)" = keychain
+  mkdir -p "$HOME/.config"/rig
+  python3 - "$1" <<'WATCH'
+import os, signal, subprocess, sys
+test = subprocess.Popen(["/bin/bash", sys.argv[1], "--selftest"], start_new_session=True)
+try:
+    sys.exit(test.wait(timeout=90))
+except subprocess.TimeoutExpired:
+    os.killpg(test.pid, signal.SIGKILL)
+    test.wait()
+    sys.exit("Native Keychain test timed out after 90 seconds")
+WATCH
+)
+test_storage "$src/scripts/secret.sh"
+for script in qa-report review handoff merge-qa remote rig-log spec-init; do
   echo "Testing $script"
   /bin/bash "scripts/$script.sh" --selftest
 done
@@ -61,8 +88,7 @@ mv "$work/good" "$work/2"
 "$cli" install
 diff -qr "$src" "$RIG_HOME"
 if [[ "$(uname)" == Darwin ]]; then
-  test "$(bash "$RIG_HOME/scripts/secret.sh" backend)" = keychain
-  /bin/bash "$RIG_HOME/scripts/secret.sh" --selftest
+  test_storage "$RIG_HOME/scripts/secret.sh"
 fi
 for tool in claude codex; do
   command -v "$tool" || { echo "Bootstrap did not install $tool" >&2; exit 1; }

@@ -33,11 +33,13 @@ jobs:
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then
             # An empty Keychain for synthetic data only, on this disposable VM.
-            kc="$RUNNER_TEMP/kit-fixture.keychain-db"
+            kc="$(cd "$RUNNER_TEMP" && pwd -P)/kit-fixture.keychain-db"
             security create-keychain -p '' "$kc"
             trap 'security delete-keychain "$kc"' EXIT
-            security unlock-keychain -p '' "$kc"
+            security list-keychains -d user -s "$kc"
             security default-keychain -d user -s "$kc"
+            security unlock-keychain -p '' "$kc"
+            export KIT_TEST_KEYCHAIN="$kc"
           fi
           git archive --prefix=turbo-rig/ HEAD | tar -xf - -C "$RUNNER_TEMP"
           bash "$RUNNER_TEMP/turbo-rig/tests/candidate.sh"
