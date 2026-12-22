@@ -12,7 +12,7 @@
 #               headless servers/VPS: `apt install age` / `brew install age`).
 #               Key file ~/.config/rig/secret.key (chmod 600); secrets stored
 #               per-name, encrypted to its public key.
-#   file      — last resort, LOUDLY WARNED plaintext (chmod 600).
+#   file      — legacy read/removal only. New writes require encrypted storage.
 #
 # Containers/CI: if the value already exists as an env var, scripts should
 # just use it — `secret.sh` is for the persistent-plane case. In Codespaces,
@@ -48,7 +48,7 @@ _backend() {
 }
 
 _warn_file() {
-  echo "WARNING: no encrypted secret store available — using a chmod-600 PLAINTEXT file at $FILE_STORE." >&2
+  echo "No encrypted secret store available. Refusing to persist a secret." >&2
   echo "  macOS: Keychain is built in ('security').  Linux desktop: install secret-tool (libsecret)." >&2
   echo "  Headless server: install age ('apt install age' — one static binary) for an encrypted store." >&2
   echo "  Codespaces/CI: use GitHub environment secrets (env vars) — nothing to store here." >&2
@@ -115,10 +115,7 @@ _set() { # NAME VALUE
     libsecret) printf '%s' "$2" | secret-tool store --label="turbo-rig $1" service "$SVC" name "$1" && _index_add "$1" ;;
     age)       _age_ensure || { echo "age key setup failed" >&2; return 1; }
                printf '%s' "$2" | age -r "$(cat "$AGE_PUB")" > "$AGE_DIR/$1.age" ;;
-    file)      _warn_file; mkdir -p "$CFG"; touch "$FILE_STORE"; chmod 600 "$FILE_STORE"
-               case "$2" in *$'\n'*|*$'\r'*) echo "file backend: newline in value not supported (store-format injection)" >&2; return 1 ;; esac
-               _file_del "$1" || return 1
-               printf '%s=%s\n' "$1" "$2" >> "$FILE_STORE" || return 1 ;;
+    file)      _warn_file; return 1 ;;
   esac
 }
 
@@ -156,6 +153,16 @@ rig_secret_set() { _set "$1" "$2"; }
 
 case "${1:-help}" in
   --selftest)
+    if [[ $(_backend) == file ]]; then
+      scratch=$(mktemp -d) || exit 3
+      if printf 'fixture' | HOME="$scratch" "$0" set TEST >/dev/null 2>&1 || [[ -n "$(ls -A "$scratch")" ]]; then
+        echo 'selftest FAILED — plaintext persistence' >&2
+        exit 3
+      fi
+      rmdir "$scratch" || exit 3
+      echo 'secret.sh selftest OK — plaintext refused, encrypted round trip unavailable'
+      exit 0
+    fi
     # Round-trip proof on the ACTIVE backend (gate r2 demand, kit PR review):
     # stdin-set → get → byte-compare (320 chars, truncation would show) → rm →
     # empty-get, plus the invalid-name rejection contract.

@@ -1593,10 +1593,10 @@ name.ts"
   RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --reviewer bogus --check 'exit 1' >/dev/null 2>&1 || bogus_rc=$?
   [[ "$bogus_rc" == 2 ]] || { echo "selftest FAILED — bogus reviewer + failing check must exit 2 (got $bogus_rc)"; exit 3; }
   # --stdin + --check discloses the unrelated-tree risk in the output (no PR comment exists)
-  ck4=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 0' 2>/dev/null; echo "rc=$?")
-  echo "$ck4" | grep -q 'may be unrelated' || { echo "selftest FAILED — stdin+check pass must stamp the unrelated-tree note"; exit 3; }
-  ck5=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 3' 2>/dev/null; echo "rc=$?")
-  echo "$ck5" | grep -q 'may be unrelated' || { echo "selftest FAILED — stdin+check fail must stamp the unrelated-tree note"; exit 3; }
+  ck4=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" -C "$SCR" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 0' 2>"$SANDBOX/ck4.err"; echo "rc=$?")
+  grep -q 'may be unrelated' <<<"$ck4" && grep -qx "rc=0" <<<"$ck4" || { echo "selftest FAILED — stdin+check pass must stamp the unrelated-tree note"; exit 3; }
+  ck5=$(printf 'diff --git a/x b/x\n+change\n' | RIG_STATE_DIR="$SANDBOX" RIG_SELFTEST_CHILD=1 bash "${BASH_SOURCE[0]}" -C "$SCR" --stdin --reviewer "file:$SCR/v.txt" --check 'exit 3' 2>"$SANDBOX/ck5.err"; echo "rc=$?")
+  grep -q 'may be unrelated' <<<"$ck5" && grep -qx "rc=1" <<<"$ck5" || { echo "selftest FAILED — stdin+check fail must stamp the unrelated-tree note"; exit 3; }
   # stdout contract: narration (incl. CHECKS PASSED) never pollutes piped stdout
   echo "$ck1" | grep -q 'GATE ·' && { echo "selftest FAILED — narration leaked to stdout"; exit 3; }
   # rc contract: failed check exits 1, passing run exits 0
