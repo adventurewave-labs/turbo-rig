@@ -18,6 +18,12 @@ for file in install.sh scripts/*.sh tests/*.sh src/turbo-rig/*.sh; do /bin/bash 
 python3 -IB -m unittest discover -s tests
 bash install.sh --selftest
 bash scripts/roster.sh selftest
+if [[ "$(uname)" == Darwin ]]; then
+  test "$(bash scripts/secret.sh backend)" = keychain || {
+    echo "Expected the macOS Keychain backend" >&2
+    exit 1
+  }
+fi
 for script in review handoff qa-report merge-qa remote rig-log spec-init secret; do
   echo "Testing $script"
   /bin/bash "scripts/$script.sh" --selftest
@@ -32,36 +38,7 @@ PATH="$work/min" /bin/bash scripts/secret.sh --selftest
 npm pack --ignore-scripts --pack-destination "$work" --json > "$work/pack.json"
 bash tests/check-pack.sh "$work/pack.json"
 export FIXTURE="$work" PIN="$(cat KIT-VERSION)"
-python3 - "$src" <<'PY'
-import hashlib, json, os, sys, tarfile
-from pathlib import Path
-root = Path(os.environ['FIXTURE'])
-src = Path(sys.argv[1])
-pin = os.environ['PIN']
-assert json.loads((src/"src/turbo-rig/devcontainer-feature.json").read_text())["options"]["version"]["default"] == pin
-name = "turbo-rig-" + pin + ".tar.gz"
-with tarfile.open(root/"1", "w:gz") as archive:
-    archive.add(src, arcname="turbo-rig")
-digest = hashlib.sha256((root/"1").read_bytes()).hexdigest()
-(root/"2").write_text(digest + "  " + name + "\n")
-(root/pin).write_text(json.dumps(dict(tag_name=pin, assets=[
-    dict(name=name, id=1), dict(name=name+".sha256", id=2)])))
-PY
-cat > "$work/bin/curl" <<'STUB'
-#!/usr/bin/env bash
-set -eu
-dest=/dev/stdout
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    -o) shift; dest=$1 ;;
-    https://api.github.com/repos/adventurewave-labs/turbo-rig/releases/tags/"$PIN") file=$PIN ;;
-    https://api.github.com/repos/adventurewave-labs/turbo-rig/releases/assets/[12]) file=$(basename "$1") ;;
-  esac
-  shift
-done
-cat "$FIXTURE/$file" > "$dest"
-STUB
-chmod +x "$work/bin/curl"
+bash tests/release-fixture.sh
 cd "$work/customer"
 printf '%s\n' '{"private":true}' > package.json
 npm install --offline --ignore-scripts --no-audit --no-fund "$work"/turbo-rig-*.tgz
@@ -83,6 +60,10 @@ mv "$work/good" "$work/2"
 # globally under the isolated npm prefix exported above. Test that contract.
 "$cli" install
 diff -qr "$src" "$RIG_HOME"
+if [[ "$(uname)" == Darwin ]]; then
+  test "$(bash "$RIG_HOME/scripts/secret.sh" backend)" = keychain
+  /bin/bash "$RIG_HOME/scripts/secret.sh" --selftest
+fi
 for tool in claude codex; do
   command -v "$tool" || { echo "Bootstrap did not install $tool" >&2; exit 1; }
   "$tool" --version

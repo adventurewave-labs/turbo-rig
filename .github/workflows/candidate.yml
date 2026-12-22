@@ -12,17 +12,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install encrypted storage on Linux
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build and run the demo offline
@@ -56,3 +56,11 @@ jobs:
           sha256sum "$archive" > "$archive.sha256"
           bash .github/release-verifier/selftest.sh "$wasm"
           bash .github/release-verifier/check.sh "$archive" "$wasm"
+      - name: Install the verified Feature as root and test as a non-root user
+        run: |
+          set -euo pipefail
+          archive="turbo-rig-$(cat KIT-VERSION).tar.gz"
+          docker run --rm --network none \
+            -v "$PWD/$archive:/tmp/kit.tgz:ro" \
+            -v "$PWD/$archive.sha256:/tmp/kit.sha256:ro" \
+            kit-candidate /opt/turbo-rig/tests/feature-container.sh
